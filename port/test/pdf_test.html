@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PDF test</title>
+<style>
+body { font-family: sans-serif; }
+.band { background: #0066aa; color: white; padding: 6px; }
+.serif { font-family: serif; }
+.mono { font-family: monospace; }
+.box { border: 2px dashed #aa0000; padding: 6px; margin: 8px 0; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #888; padding: 4px 10px; }
+#tall div { margin: 16px 0; }
+</style></head>
+<body>
+<h1>NetSurf PDF test</h1>
+<p>Sans: <b>bold</b>, <i>italic</i>, <b><i>both</i></b>, a <a href="#">link</a>,
+<span style="color: #aa0000">coloured</span>.</p>
+<p class="serif">Serif: <b>bold</b>, <i>italic</i>, <b><i>both</i></b>.</p>
+<p class="mono">Monospace: <b>bold</b>, <i>italic</i>.</p>
+<p>WinAnsi: café naïve Größe €100 “quotes” – dash. Not in WinAnsi: 日本語 Ωmega.</p>
+<p class="band">A coloured band.</p>
+<p class="box">A dashed border.</p>
+<p><img src="../../thirdparty/libpng/pngtest.png" width="64" alt="PNG image">
+<img src="../../thirdparty/libpng/pngtest.png" width="96" alt="the same image again"></p>
+<table><tr><th>Column one</th><th>Column two</th></tr>
+<tr><td>A table cell</td><td>Another cell</td></tr></table>
+<div id="tall"><script>
+var i, h = '';
+for (i = 1; i <= 45; i++)
+	h += '<div>Line ' + i + ' of a page long enough for a second sheet.</div>';
+document.write(h);
+</script></div>
+</body></html>

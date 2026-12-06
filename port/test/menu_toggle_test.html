@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><title>Menu toggle test</title>
+<style>
+body { font: 16px sans-serif; margin: 20px; }
+.bar { background: #234; color: #fff; padding: 8px; }
+.burger { display: inline-block; width: 30px; padding: 6px; background: #456; }
+.burger span { display: block; height: 3px; margin: 4px 0; background: #fff; }
+.menu { display: none; background: #def; padding: 8px; }
+.menu.is-open { display: block; }
+[aria-expanded="true"] + .amenu { display: block; }
+.amenu { display: none; background: #fed; padding: 8px; }
+#cb { display: none; }
+#cb:checked ~ .cmenu { display: block; }
+.cmenu { display: none; background: #dfd; padding: 8px; }
+.cbl { display: inline-block; padding: 6px 12px; background: #456; color: #fff; }
+</style></head>
+<body>
+<h1>Menus</h1>
+<p>Each control opens a menu on the first click and closes it on the second.
+1: <code>classList.toggle</code>. 2: <code>aria-expanded</code> and an
+attribute selector. 3: the CSS-only checkbox hack (a label for a hidden
+checkbox, <code>:checked ~</code>).</p>
+
+<div class="bar"><div class="burger" id="b1"><span></span><span></span><span></span></div> 1 class</div>
+<div class="menu" id="m1">Menu 1 is open</div>
+
+<div class="bar"><div class="burger" id="b2" aria-expanded="false"><span></span><span></span><span></span></div>
+<div class="amenu">Menu 2 is open</div> 2 aria</div>
+
+<div class="bar">
+<input type="checkbox" id="cb"><label for="cb" class="cbl" id="b3">3 checkbox</label>
+<div class="cmenu">Menu 3 is open</div>
+</div>
+<p id="log">clicks: 0</p>
+<script>
+var n = 0;
+function count() { n++; document.getElementById('log').textContent = 'clicks: ' + n; }
+document.getElementById('b1').addEventListener('click', function () {
+	document.getElementById('m1').classList.toggle('is-open'); count();
+});
+document.getElementById('b2').addEventListener('click', function () {
+	var b = document.getElementById('b2');
+	b.setAttribute('aria-expanded',
+		b.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+	count();
+});
+</script>
+</body></html>

@@ -1,0 +1,13 @@
+.vscode
+minimp4_*
+qemu-prof
+*.mp4
+!vectors/malformed/*.mp4
+!vectors/av1.mp4
+*.gcda
+*.gcno
+*.gcov
+# Longboard: files upstream tracks that the rules above would hide in the
+# combined repository (git on Windows matches case-insensitively)
+!/minimp4_test.c
+!/vectors/*.mp4

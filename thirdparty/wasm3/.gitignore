@@ -1,0 +1,19 @@
+/build*/
+/source-*/
+/.toolchains
+test/.spec-*
+test/.wast-*
+test/*.log
+test/tailcall/*.S
+test/fuzz/corpus/*
+node_modules/
+__pycache__/
+.project
+.cproject
+.settings
+.vscode
+.DS_Store
+*zig-*/
+# Longboard: files upstream tracks that the rules above would hide in the
+# combined repository (git on Windows matches case-insensitively)
+!/test/fuzz/corpus/*.wasm

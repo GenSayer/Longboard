@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html><head><title>DOM probe</title></head>
+<body>
+<div id="d">div text</div>
+<a id="l" href="http://example.invalid/x">link</a>
+<pre id="out"></pre>
+<script>
+/* Reports how DOM wrappers are wired up, one "PROBE" line per fact, into the
+ * log (console.error) and into the page.  Written for the NT 4 PPC bug where
+ * elements have no appendChild/parentNode/href.  ES3 only, and every test is
+ * guarded, so a broken engine still reports the rest. */
+var N = 0;
+function L(s) {
+	var o;
+	N++;
+	try { console.error('PROBE ' + N + ' ' + s); } catch (e) {}
+	try {
+		o = document.getElementById('out');
+		o.appendChild(document.createTextNode(N + ' ' + s + '\n'));
+	} catch (e2) {}
+}
+function T(name, f) {
+	var r;
+	try { r = String(f()); } catch (e) { r = 'THROW ' + e; }
+	L(name + ' = ' + r);
+}
+function who(o) {
+	var names = ['HTMLDivElement', 'HTMLAnchorElement', 'HTMLHeadElement',
+		'HTMLElement', 'Element', 'Node', 'EventTarget', 'Object'];
+	var i, c;
+	if (o === null) return 'null';
+	for (i = 0; i < names.length; i++) {
+		c = globalThis[names[i]];
+		if (c && c.prototype === o) return names[i] + '.prototype';
+	}
+	return '(unnamed)';
+}
+function chain(label, o) {
+	var i, n, own;
+	try { o = Object.getPrototypeOf(o); } catch (e) { L(label + ' gPO THROW ' + e); return; }
+	for (i = 0; i < 10 && o !== null; i++) {
+		own = -1;
+		try { own = Object.getOwnPropertyNames(o).length; } catch (e1) {}
+		n = '';
+		try {
+			n = ' appendChild=' + Object.prototype.hasOwnProperty.call(o, 'appendChild')
+				+ ' parentNode=' + Object.prototype.hasOwnProperty.call(o, 'parentNode')
+				+ ' href=' + Object.prototype.hasOwnProperty.call(o, 'href')
+				+ ' onclick=' + Object.prototype.hasOwnProperty.call(o, 'onclick');
+		} catch (e2) { n = ' hasOwn THROW ' + e2; }
+		L(label + ' [' + i + '] ' + who(o) + ' own=' + own + n);
+		try { o = Object.getPrototypeOf(o); } catch (e3) { L(label + ' gPO THROW ' + e3); return; }
+	}
+	L(label + ' chain ends at ' + i);
+}
+function B() { }
+
+/* The engine by itself, no DOM. */
+T('e1 __proto__ set on literal', function () { var a = {}, b = { y: 1 }; a.__proto__ = b; return a.y; });
+T('e2 __proto__ get', function () { var a = {}; return a.__proto__ === Object.prototype; });
+T('e3 setPrototypeOf', function () { var a = {}, b = { y: 2 }; Object.setPrototypeOf(a, b); return a.y; });
+T('e4 F.prototype.__proto__', function () { function F() { } var b = { y: 3 }; F.prototype.__proto__ = b; return (new F()).y; });
+T('e5 accessor via chain', function () { var b = {}; Object.defineProperty(b, 'y', { get: function () { return 4; } }); var a = {}; a.__proto__ = b; return a.y; });
+T('e6 defineProperty then __proto__', function () { var p = {}; Object.defineProperty(p, 'onx', { configurable: true, enumerable: false, get: function () { return 5; } }); p.__proto__ = B.prototype; var q = {}; q.__proto__ = p; return q.onx; });
+
+T('e7 native setter', function () { var d = Object.getOwnPropertyDescriptor(Object.prototype, '__proto__'); return typeof d.get + ' ' + typeof d.set; });
+
+
+/* The stubs. */
+T('s1 typeof HTMLElement', function () { return typeof HTMLElement; });
+T('s2 typeof HTMLDivElement', function () { return typeof HTMLDivElement; });
+T('s3 typeof HTMLElement.prototype', function () { return typeof HTMLElement.prototype; });
+T('s4 who(HTMLDivElement.prototype.__proto__)', function () { return who(HTMLDivElement.prototype.__proto__); });
+T('s5 who(HTMLElement.prototype.__proto__)', function () { return who(HTMLElement.prototype.__proto__); });
+T('s6 who(Element.prototype.__proto__)', function () { return who(Element.prototype.__proto__); });
+T('s7 who(Node.prototype.__proto__)', function () { return who(Node.prototype.__proto__); });
+chain('stubDiv', { __proto__: HTMLDivElement.prototype });
+
+/* The wrappers. */
+var d, l, h, c;
+T('w1 getElementById', function () { d = document.getElementById('d'); return typeof d + ' ' + d; });
+T('w2 tagName', function () { return d.tagName + ' ' + d.nodeName + ' ' + d.nodeType; });
+T('w3 typeof appendChild', function () { return typeof d.appendChild; });
+T('w4 typeof getAttribute', function () { return typeof d.getAttribute; });
+T('w5 typeof addEventListener', function () { return typeof d.addEventListener; });
+T('w6 parentNode', function () { return typeof d.parentNode; });
+T('w7 appendChild in d', function () { return 'appendChild' in d; });
+T('w8 d instanceof HTMLElement', function () { return d instanceof HTMLElement; });
+T('w9 d instanceof HTMLDivElement', function () { return d instanceof HTMLDivElement; });
+T('w10 onclick', function () { return d.onclick; });
+chain('div', d);
+T('l1 getElementById a', function () { l = document.getElementById('l'); return typeof l; });
+T('l2 href', function () { return l.href; });
+chain('a', l);
+T('h1 head', function () { h = document.getElementsByTagName('head')[0]; return typeof h + ' ' + h.tagName; });
+T('h2 typeof appendChild', function () { return typeof h.appendChild; });
+chain('head', h);
+T('c1 createElement', function () { c = document.createElement('div'); return typeof c + ' ' + c.tagName; });
+T('c2 typeof appendChild', function () { return typeof c.appendChild; });
+chain('created', c);
+L('done');
+try { document.title = 'probe done ' + N; } catch (e) {}
+</script>
+</body></html>

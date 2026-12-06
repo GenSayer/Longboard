@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>audio preload</title>
+<!-- legacy-Windows port: the metadata-only preload of <audio controls>
+     (html5_dom.js mProbe, nsaudio_probe).  Serve it over HTTP with a
+     server that does Range requests (port/tools/wsecho.py), as from a
+     file: URL every file is loaded whole.  Each control's length comes
+     from the file's headers; the script then loads each file whole
+     (preload=auto) and compares, and plays the first control to check
+     that playing fetches the rest.  ?aac adds the AAC files (the aac
+     builds). -->
+</head>
+<body>
+<p><audio controls src="media/s128.mp3"></audio> s128.mp3 (CBR, Xing/LAME)</p>
+<p><audio controls src="media/vbr32k_id3.mp3"></audio> vbr32k_id3.mp3</p>
+<p><audio controls src="media/mono22k.mp3"></audio> mono22k.mp3</p>
+<p><audio controls src="media/s192.mp2"></audio> s192.mp2</p>
+<p><audio controls src="media/s16.flac"></audio> s16.flac</p>
+<p><audio controls src="media/s24_48k.flac"></audio> s24_48k.flac</p>
+<p><audio controls src="media/ffvorbis.ogg"></audio> ffvorbis.ogg</p>
+<p><audio controls src="media/s64.opus"></audio> s64.opus</p>
+<p><audio controls src="media/mono16k.opus"></audio> mono16k.opus</p>
+<p><audio controls src="media/surround51.opus"></audio> surround51.opus</p>
+<p><audio controls src="media/src.wav"></audio> src.wav</p>
+<p><audio controls src="media/u8mono.wav"></audio> u8mono.wav</p>
+<p><audio controls src="media/imaadpcm.wav"></audio> imaadpcm.wav</p>
+<p><audio controls preload="none" src="media/s16.flac"></audio> preload=none</p>
+<p><audio controls preload="auto" src="media/mono22k.mp3"></audio> preload=auto</p>
+<script>
+/* written by the parser, as a script-set src would load them at once */
+if (location.search === '?aac')
+	['lc96.m4a', 'mono22k.m4a', 'surround51.m4a', 'lc128.aac'].forEach(function (f) {
+		document.write('<p><audio controls src="media/aac/' + f + '"></audio> aac/' + f + '</p>');
+	});
+</script>
+<pre id="out">...</pre>
+<script>
+function report(t) {
+	document.getElementById('out').textContent = t;
+	document.title = 'done';
+	try {
+		var x = new XMLHttpRequest();
+		x.open('POST', '/log', true);
+		x.send(t);
+	} catch (e) {}
+}
+/* resolves once el has its length (or failed) */
+function meta(el) {
+	return new Promise(function (res) {
+		if (el.readyState >= 1 || el.error) { res(); return; }
+		el.addEventListener('loadedmetadata', function () { res(); });
+		el.addEventListener('error', function () { res(); });
+		setTimeout(res, 8000);
+	});
+}
+/* the length from the whole file; one at a time, each closed again, as
+ * there are only 16 decoder slots */
+function full(url) {
+	var a = new Audio();
+	a.src = url;
+	return meta(a).then(function () {
+		var d = a.duration;
+		a.removeAttribute('src');
+		a.load();
+		return d;
+	});
+}
+window.addEventListener('load', function () {
+	var els = [].slice.call(document.querySelectorAll('audio[controls]')), lines = [];
+	var probe = els.filter(function (e) { return e.preload === 'metadata'; });
+	Promise.all(probe.map(meta)).then(function () {
+		var none = els.filter(function (e) { return e.preload === 'none'; })[0],
+			auto = els.filter(function (e) { return e.preload === 'auto'; })[0];
+		lines.push('none: rs=' + none.readyState + ' ns=' + none.networkState);
+		return meta(auto).then(function () {
+			lines.push('auto: rs=' + auto.readyState + ' d=' + auto.duration.toFixed(2));
+		});
+	}).then(function () {
+		/* the probed states, before anything else loads */
+		var st = probe.map(function (e) { return [e.readyState, e.networkState, e.duration]; });
+		return fetch('/mark-full').catch(function () {}).then(function () {
+			var fulls = [];
+			return probe.reduce(function (pr, e) {
+				return pr.then(function () {
+					return full(e.src).then(function (d) { fulls.push(d); });
+				});
+			}, Promise.resolve()).then(function () { return fulls; });
+		}).then(function (fulls) {
+			var bad = 0;
+			probe.forEach(function (e, i) {
+				var f = fulls[i], d = st[i][2],
+					/* an MP3 without a Xing frame is a bit-rate estimate;
+					 * Vorbis counts from the last granule, vorbisfile
+					 * also takes off the first page's start offset */
+					ok = Math.abs(d - f) < (/mp[23]$/.test(e.src) ? 0.1 :
+						/ogg$/.test(e.src) ? 0.05 : 0.01);
+				if (!ok) bad++;
+				lines.push(e.src.replace(/.*\/media\//, '') + ': rs=' + st[i][0] +
+					' ns=' + st[i][1] + ' probe=' + (isNaN(d) ? 'NaN' : d.toFixed(3)) +
+					' full=' + (isNaN(f) ? 'NaN' : f.toFixed(3)) + (ok ? '' : ' MISMATCH'));
+			});
+			lines.push('mismatches: ' + bad);
+		});
+	}).then(function () {
+		/* playing a probed control fetches the rest */
+		var e = probe[4];
+		e.muted = true;
+		e.currentTime = 1;
+		return e.play().then(function () {
+			return new Promise(function (r) { setTimeout(r, 600); });
+		}).then(function () {
+			lines.push('play: rs=' + e.readyState + ' paused=' + e.paused +
+				' t>=1=' + (e.currentTime >= 1) + ' d=' + e.duration.toFixed(2));
+			e.pause();
+		}, function (err) { lines.push('play failed: ' + err); });
+	}).then(function () { report(lines.join('\n')); },
+		function (err) { report(lines.join('\n') + '\nerror: ' + err); });
+});
+</script>
+</body>
+</html>

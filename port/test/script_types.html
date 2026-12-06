@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><body><div id="p"></div><pre id="out"></pre>
+<script>
+var r = [];
+function t(attr, val) {
+  window.ran = false;
+  var s = document.createElement('script');
+  if (attr) s.setAttribute(attr, val);
+  s.textContent = 'window.ran = true;';
+  document.getElementById('p').appendChild(s);
+  r.push((attr || 'none') + '="' + val + '" -> ' + window.ran);
+}
+t(null, '');
+t('type', '');
+t('type', 'text/javascript');
+t('type', 'application/javascript ');
+t('type', 'APPLICATION/X-ECMASCRIPT');
+t('type', 'text/javascript;charset=utf-8');
+t('language', 'javascript');
+t('language', '');
+t('type', 'text/plain');
+document.getElementById('out').textContent = r.join('\n');
+</script></body></html>

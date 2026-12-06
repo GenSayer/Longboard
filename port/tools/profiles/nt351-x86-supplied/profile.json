@@ -1,0 +1,23 @@
+{
+  "description": "Windows NT 3.51, x86: export lists (the *.txt files beside this one) from the systems' own DLLs, kernel32 and comctl32 from NT 3.51 SP5. Function names and ordinals only.",
+  "absent_dlls": [
+    "msvcrt.dll",
+    "ws2_32.dll",
+    "msimg32.dll",
+    "shlwapi.dll",
+    "shfolder.dll",
+    "uxtheme.dll",
+    "usp10.dll",
+    "imm32.dll",
+    "bcrypt.dll",
+    "crypt32.dll",
+    "iphlpapi.dll"
+  ],
+  "untrusted": [],
+  "untrusted_reason": {},
+  "max_subsystem": "4.0",
+  "_absent_dlls": "msvcrt.dll first ships with 95 OSR2 / NT 4.0 era systems; link the CRT statically. ws2_32 is Winsock 2, absent on NT 3.51 (use wsock32). The rest are post-NT4 or shipped with later IE versions. imm32 is listed as absent pending a real NT 3.51 check. bcrypt (Vista), crypt32 (NT 4.0 SP3/IE3.02+) and iphlpapi (98/2000) are imported by NetSurf 3.11.",
+  "_max_subsystem": "Confirmed (2026-11-04): netsurf.exe with subsystem version 4.0 loads and runs on NT 3.51.",
+  "_kernel32": "Confirmed as NT 3.51 SP5 (2026-11-03). IsDebuggerPresent is therefore in SP5.",
+  "_comctl32": "From NT 3.51 SP5's own comctl32 (2026-11-04): it has property sheets and ImageList_*, but no InitCommonControlsEx (comctl32 4.70), so the frontend takes its TB_ADDBITMAP path there."
+}

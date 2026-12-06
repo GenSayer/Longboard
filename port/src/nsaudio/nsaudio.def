@@ -1,0 +1,11 @@
+LIBRARY LBAUDIO
+EXPORTS
+	nsaudio_version
+	nsaudio_formats
+	nsaudio_sniff
+	nsaudio_open
+	nsaudio_get_info
+	nsaudio_read
+	nsaudio_seek
+	nsaudio_close
+	nsaudio_probe

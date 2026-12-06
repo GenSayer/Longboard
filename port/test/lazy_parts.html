@@ -1,0 +1,59 @@
+<!DOCTYPE html><html><head><title>lazy parts</title></head><body>
+<p id="out">running</p>
+<p id="use">running</p>
+<script>
+/* Which of html5_dom.js's parts compiled on first use are already loaded
+ * when page script starts (each costs a slow machine time in every page and
+ * frame): expect every one "lazy".  Then each is used, which loads it:
+ * expect "use ok" lines, the IndexedDB one through addEventListener with
+ * {once: true}, which needs IDB's own addEventListener wrapped after the
+ * part loads. */
+var names = ['ReadableStream', 'Intl', 'indexedDB', 'XPathEvaluator',
+	'WriteableStream', 'SubtleCrypto', 'CanvasRenderingContext2D',
+	'Animation'], out = [], use = [];
+names.forEach(function (n) {
+	var d = Object.getOwnPropertyDescriptor(globalThis, n);
+	out.push(n + ': ' + (d && d.get ? 'lazy' : 'LOADED'));
+});
+(function () {
+	var d = Object.getOwnPropertyDescriptor(crypto, 'subtle');
+	out.push('crypto.subtle: ' + (d && d.get ? 'lazy' : 'LOADED'));
+})();
+document.getElementById('out').textContent = out.join(', ');
+function done(s) {
+	use.push(s);
+	if (use.length === 8)
+		document.getElementById('use').textContent = use.join(', ');
+}
+try { done('streams ' + (typeof new ReadableStream().getReader === 'function' ? 'use ok' : 'FAIL')); } catch (e) { done('streams FAIL ' + e); }
+try { done('alias ' + (WriteableStream === WritableStream ? 'use ok' : 'FAIL')); } catch (e) { done('alias FAIL ' + e); }
+try { done('intl ' + (new Intl.NumberFormat('en-US').format(1234.5) === '1,234.5' ? 'use ok' : 'FAIL')); } catch (e) { done('intl FAIL ' + e); }
+try { done('xpath ' + (document.evaluate('count(//p)', document, null, 1, null).numberValue >= 2 ? 'use ok' : 'FAIL')); } catch (e) { done('xpath FAIL ' + e); }
+try {
+	crypto.subtle.digest('SHA-256', new Uint8Array([97, 98, 99])).then(function (b) {
+		done('crypto ' + (new Uint8Array(b)[0] === 0xba && b.byteLength === 32 ? 'use ok' : 'FAIL'));
+	}, function (e) { done('crypto FAIL ' + e); });
+} catch (e) { done('crypto FAIL ' + e); }
+try {
+	var cv = document.createElement('canvas'), cx;
+	cv.width = 10;
+	cx = cv.getContext('2d');
+	cx.fillStyle = '#ff0000';
+	cx.fillRect(0, 0, 10, 10);
+	done('canvas ' + (cx instanceof CanvasRenderingContext2D && cv.width === 10 &&
+		cv.getAttribute('width') === '10' && cx.getImageData(0, 0, 1, 1).data[0] === 255 ? 'use ok' : 'FAIL'));
+} catch (e) { done('canvas FAIL ' + e); }
+try {
+	var an = document.getElementById('out').animate([{ opacity: 0 }, { opacity: 1 }], 100);
+	done('anim ' + (an instanceof Animation && typeof an.finished.then === 'function' ? 'use ok' : 'FAIL'));
+} catch (e) { done('anim FAIL ' + e); }
+try {
+	var req = indexedDB.open('lazy_parts_test'), n = 0;
+	req.addEventListener('success', function () {
+		n++;
+		req.result.close();
+		setTimeout(function () { done('idb ' + (n === 1 ? 'use ok' : 'FAIL ' + n)); }, 50);
+	}, { once: true });
+	req.addEventListener('error', function () { done('idb FAIL error'); });
+} catch (e) { done('idb FAIL ' + e); }
+</script></body></html>

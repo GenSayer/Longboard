@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>computed lengths in px</title></head>
+<body>
+<div style="display:flex"><div id="t" style="font-size:40px"></div></div>
+<pre id="o"></pre>
+<script>
+var t = document.getElementById('t'), out = [], bad = 0;
+function chk(p, v, exp) {
+	t.style[p] = v;
+	var got = getComputedStyle(t)[p], ok = got === exp;
+	if (!ok) bad++;
+	out.push((ok ? 'ok   ' : 'FAIL ') + p + ': ' + v + ' -> ' + got + (ok ? '' : ' (wanted ' + exp + ')'));
+	t.style[p] = '';
+}
+out.push('fontSize ' + getComputedStyle(t).fontSize);
+chk('flexBasis', '2em', '80px');
+chk('flexBasis', '10px', '10px');
+chk('letterSpacing', '0.5em', '20px');
+chk('textIndent', '1in', '96px');
+chk('flex', '6em 4', '4 1 240px');
+chk('flex', '2em', '1 1 80px');
+out.push(bad ? 'FAIL ' + bad + ' computed lengths' : 'PASS computed lengths');
+document.getElementById('o').textContent = out.join('\n');
+</script>
+</body></html>

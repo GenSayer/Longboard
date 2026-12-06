@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>web font test</title>
+<!-- html5test.com's two WOFF fonts (webfont/), which once made ordinary
+     text vanish on Windows 9x.
+     html5test.woff is not in the repository (its licence is unknown); put
+     a copy from html5test.com in webfont/ to test with it.  League Gothic
+     is under the SIL Open Font License (webfont/OFL.txt). -->
+<style>
+@font-face { font-family: 'html5test'; src: url('webfont/html5test.woff') format('woff'); }
+@font-face { font-family: 'League Gothic'; src: url('webfont/leaguegothic-regular-webfont.woff') format('woff'); }
+body { font-family: Arial, sans-serif; font-size: 18px; }
+h1 { font-family: 'League Gothic'; font-size: 48px; font-weight: normal; }
+.icon { font-family: 'html5test'; font-size: 32px; }
+</style></head><body>
+<h1>League Gothic heading</h1>
+<p>Ordinary Arial text before the icons. It must stay visible.</p>
+<p class="icon">&#xe000;&#xe001;&#xe002;&#xe003; abc</p>
+<p style="font-family: 'Times New Roman', serif">Times New Roman text, also visible.</p>
+<p>More Arial after the icons: 0123456789.</p>
+</body></html>

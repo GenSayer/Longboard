@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html><head><title>frame access</title></head>
+<body>
+<p>Same-origin access into frames (prefix "IA "): served by port/tools/wsecho.py.</p>
+<iframe id="acc" name="named" src="iframe_access_child.html" style="height:80px"></iframe>
+<iframe id="sd" srcdoc="&lt;p id=s&gt;from srcdoc&lt;/p&gt;" style="height:40px"></iframe>
+<script>
+var t0 = Date.now();
+function ok(c, msg) { console.error('IA ' + (c ? 'ok   ' : 'FAIL ') + msg); }
+function parentFn(x) { return x * 2; }
+function tryv(f) { try { return f(); } catch (e) { return 'threw ' + e.name + ': ' + e.message; } }
+var got = {};
+window.addEventListener('message', function (e) { if (e.data && e.data.hello) got[e.data.hello] = 1; });
+/* another origin: localhost is not 127.0.0.1 */
+var xo = document.createElement('iframe');
+xo.src = 'http://localhost:' + location.port + '/iframe_child.html?n=xo';
+document.body.appendChild(xo);
+
+setTimeout(function () {
+	var f = document.getElementById('acc'), doc = f.contentDocument, w = f.contentWindow, p, b, clicked = null;
+	ok(doc !== null, 'contentDocument of a same-origin frame');
+	ok(tryv(function () { return doc.getElementById('cp').textContent; }) === 'child para',
+		'read the frame\'s DOM');
+	ok(tryv(function () { return doc.title; }) === 'access child', 'its title');
+	ok(tryv(function () { return w.document === doc; }) === true, 'contentWindow.document is contentDocument');
+	ok(tryv(function () { return w.childValue; }) === 42, 'a global of the frame');
+	ok(tryv(function () { return w.childAdd(2, 3); }) === 5, 'call a function of the frame');
+	ok(/RangeError: thrown in the child/.test(tryv(function () { return w.childThrow(); })),
+		'its exception arrives as one');
+	tryv(function () {
+		p = doc.getElementById('cp');
+		p.textContent = 'changed';
+		b = doc.createElement('b');
+		b.textContent = 'added by the parent';
+		doc.body.appendChild(b);
+	});
+	ok(tryv(function () { return doc.getElementById('cp').textContent; }) === 'changed', 'write the frame\'s DOM');
+	ok(tryv(function () { return doc.getElementsByTagName('b').length; }) === 1, 'create and append elements in it');
+	tryv(function () {
+		p.addEventListener('click', function (ev) { clicked = ev.type + ' ' + ev.target.id; });
+		p.click();
+	});
+	ok(clicked === 'click cp', 'a listener from the parent is called (' + clicked + ')');
+	ok(tryv(function () { return w.callParent(); }) === 10, 'the frame calls back into the parent');
+	ok(tryv(function () { return w.feId; }) === 'acc', 'frameElement in the frame (' + tryv(function () { return w.feId; }) + ')');
+	ok(tryv(function () { return w.parentTitle; }) === 'frame access', 'parent.document in the frame');
+	ok(frames[0] === w && frames.named === w, 'frames[0] and frames[name]');
+	ok(window.length === 3, 'window.length counts the iframes (' + window.length + ')');
+	ok(tryv(function () { return document.getElementById('sd').contentDocument.getElementById('s').textContent; })
+		=== 'from srcdoc', 'a srcdoc frame has this origin');
+	ok(xo.contentDocument === null, 'another origin: contentDocument is null');
+	ok(/SecurityError/.test(tryv(function () { return xo.contentWindow.document; })),
+		'another origin: contentWindow.document throws SecurityError');
+	ok(got.xo === 1, 'another origin: postMessage still works');
+	/* a handle into a page left behind */
+	var oldDoc = doc;
+	f.onload = function () {
+		ok(/page since left/.test(tryv(function () { return oldDoc.title; })), 'a handle into the old page throws');
+		ok(tryv(function () { return f.contentDocument.title; }) === 'iframe child', 'the new page is reachable');
+		console.error('IA done after ' + (Date.now() - t0) + ' ms');
+		for (var i = 0; i < 8; i++) console.error('IA pad ' + new Array(1500).join('x'));
+	};
+	if (!/stay/.test(location.search)) f.src = 'iframe_child.html?n=next';
+}, 4000);
+</script>
+</body></html>

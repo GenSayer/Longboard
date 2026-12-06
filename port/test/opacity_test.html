@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><title>Opacity test</title>
+<style>
+/* Partial opacity, drawn without offscreen layers: fills fade and text
+   blends toward its background. Images stay opaque for now. */
+body { font: 16px sans-serif; margin: 16px; }
+.stripe { background: repeating-linear-gradient(90deg, #f00 0 40px, #00f 40px 80px);
+  padding: 12px; margin-bottom: 8px; }
+.box { background: #000; color: #fff; padding: 8px; }
+.o5 { opacity: 0.5; }
+.o2 { opacity: 0.2; }
+.outer { opacity: 0.5; }
+.outer .inner { opacity: 0.5; background: #000; color: #fff; padding: 8px; }
+.pos { position: relative; height: 40px; }
+.pos .abs { position: absolute; left: 10px; top: 5px; background: #080; color: #fff; padding: 4px; }
+</style></head><body>
+<p>1. Opacity 1: a solid black box.</p>
+<div class="stripe"><div class="box">opacity 1</div></div>
+<p>2. Opacity 0.5: the red and blue stripes show through the box at half strength.</p>
+<div class="stripe"><div class="box o5">opacity 0.5</div></div>
+<p>3. Opacity 0.2: stripes show through strongly; the text is faint.</p>
+<div class="stripe"><div class="box o2">opacity 0.2</div></div>
+<p>4. Nested 0.5 x 0.5 = 0.25: fainter than case 2.</p>
+<div class="stripe"><div class="outer"><div class="inner">nested</div></div></div>
+<p>5. A positioned child of a 0.5 box: its green fades too.</p>
+<div class="stripe o5"><div class="pos"><div class="abs">positioned</div></div></div>
+<p>6. Plain text at opacity 0.5 is grey: <span class="o5" style="display:inline-block">half-faded text</span></p>
+</body></html>

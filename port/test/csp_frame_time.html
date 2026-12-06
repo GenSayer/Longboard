@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><title>csp frame timing</title></head><body>
+<p id="out">running</p>
+<script>
+/* How long html5test's CSP 1.0 frame (csp_frame.html) takes to post its
+ * result, five times over.  html5test gives it 1 s: on slow machines this
+ * is mostly the frame's script realm being built. */
+var times = [], t0, n = 0, m = /[?&]n=([0-9]+)/.exec(location.search);
+var count = m ? +m[1] : 5;	/* ?n=40 for profiling */
+window.addEventListener('message', function (e) {
+	times.push((Date.now() - t0) + ' ms ' + e.data);
+	if (++n < count) next();
+	else document.getElementById('out').textContent = 'TIMES ' + times.join(', ');
+});
+function next() {
+	var f = document.createElement('iframe');
+	f.src = 'csp_frame.html?' + n;
+	f.style.visibility = 'hidden';
+	t0 = Date.now();
+	document.body.appendChild(f);
+}
+next();
+</script></body></html>

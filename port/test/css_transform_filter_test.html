@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Transforms and filters</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; background: #fff; }
+.cell { display: inline-block; width: 150px; height: 110px; vertical-align: top;
+	margin: 6px; border: 1px dotted #bbb; position: relative; }
+.cell p { margin: 2px; font-size: 11px; color: #555; }
+.t { position: absolute; left: 35px; top: 40px; width: 80px; height: 40px;
+	background: #4a8; color: white; border: 2px solid #164; text-align: center;
+	line-height: 40px; }
+.img { width: 64px; height: 64px; margin: 4px; }
+.pic { display: inline-block; width: 64px; height: 64px; margin: 4px;
+	background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta); }
+</style>
+</head>
+<body>
+<h3>2D transforms</h3>
+<div class="cell"><p>none</p><div class="t">box</div></div>
+<div class="cell"><p>rotate(15deg)</p><div class="t" style="transform: rotate(15deg)">box</div></div>
+<div class="cell"><p>rotate(90deg)</p><div class="t" style="transform: rotate(90deg)">box</div></div>
+<div class="cell"><p>rotate(-0.5turn)</p><div class="t" style="transform: rotate(-0.5turn)">box</div></div>
+<div class="cell"><p>skew(20deg, 5deg)</p><div class="t" style="transform: skew(20deg, 5deg)">box</div></div>
+<div class="cell"><p>skewY(-10deg)</p><div class="t" style="-webkit-transform: skewY(-10deg)">box</div></div>
+<div class="cell"><p>scale(1.5, 0.6)</p><div class="t" style="transform: scale(1.5, 0.6)">box</div></div>
+<div class="cell"><p>scaleX(-1)</p><div class="t" style="transform: scaleX(-1)">box</div></div>
+<div class="cell"><p>matrix(.8,.3,-.3,.8,10,0)</p><div class="t" style="transform: matrix(.8,.3,-.3,.8,10,0)">box</div></div>
+<div class="cell"><p>translate(-10px) rotate(30deg)</p><div class="t" style="transform: translate(-10px) rotate(30deg)">box</div></div>
+<h3>3D, seen face on</h3>
+<div class="cell"><p>rotateX(60deg)</p><div class="t" style="transform: rotateX(60deg)">box</div></div>
+<div class="cell"><p>rotateY(60deg)</p><div class="t" style="transform: rotateY(60deg)">box</div></div>
+<div class="cell"><p>rotateZ(10deg)</p><div class="t" style="transform: perspective(200px) rotateZ(10deg)">box</div></div>
+<div class="cell"><p>translate3d(10px,10px,0)</p><div class="t" style="transform: translate3d(10px, 10px, 0)">box</div></div>
+<h3>Filters (on an image and on a gradient box)</h3>
+<div>
+<span><img class="img" src="fit_test.png" alt=""><span class="pic"></span> none</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="filter: grayscale(1)"><span class="pic" style="filter: grayscale(100%)"></span> grayscale</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="filter: sepia(1)"><span class="pic" style="filter: sepia(1)"></span> sepia</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="-webkit-filter: invert(1)"><span class="pic" style="filter: invert(0.5)"></span> invert 1 / 0.5</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="filter: brightness(1.5)"><span class="pic" style="filter: contrast(0.4)"></span> brightness 1.5 / contrast 0.4</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="filter: hue-rotate(120deg)"><span class="pic" style="filter: saturate(0.3)"></span> hue-rotate / saturate</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="filter: blur(3px)"><span class="pic" style="filter: opacity(0.4)"></span> blur(3px) / opacity</span><br>
+<span><img class="img" src="fit_test.png" alt="" style="filter: grayscale(1); transform: rotate(-12deg)"> grayscale and rotate</span>
+</div>
+</body>
+</html>

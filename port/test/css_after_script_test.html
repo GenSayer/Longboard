@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>style in body after a script</title>
+<script type="application/ld+json">{"@context": "https://schema.org"}</script>
+</head>
+<body>
+<p>Both boxes should be green, none red.</p>
+<script>var x = 1;</script>
+<style>
+.a { background: green !important; }
+</style>
+<div class="a" style="background: red; width: 300px">style element in body after a script</div>
+<style>.b { background: green !important; }</style>
+<div class="b" style="background: red; width: 300px">a second one</div>
+</body>
+</html>

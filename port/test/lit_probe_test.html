@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Lit-style rendering probe</title></head>
+<body>
+<pre id="out"></pre>
+<script>
+/* Checks the DOM features lit-html's renderer depends on: template
+ * parsing of its marker comments and attributes, importNode of template
+ * content, a TreeWalker over the copy, and part insertion. */
+var res = [], fails = 0;
+function ok(n, v, w) { var p = arguments.length < 3 ? v === true : v === w; if (!p) fails++; res.push((p ? 'PASS ' : 'FAIL ') + n + (p ? '' : ' (got ' + v + ')')); }
+function tryit(n, f) { try { f(); } catch (e) { fails++; res.push('FAIL ' + n + ' threw ' + e); } }
+var m = 'lit$1234$';
+tryit('template parse', function () {
+	var t = document.createElement('template');
+	t.innerHTML = '<div class="a" x' + m + '="1"><span>hi</span><?' + m + '>' + '<!--?' + m + '--></div><ia-x></ia-x>';
+	ok('content is fragment', t.content.nodeType, 11);
+	ok('content children', t.content.childNodes.length, 2);
+	var d = t.content.firstChild;
+	ok('pi becomes comment', d.childNodes[1] && d.childNodes[1].nodeType, 8);
+	ok('pi comment data', d.childNodes[1] && d.childNodes[1].data, '?' + m);
+	ok('attr names', d.getAttributeNames().join(','), 'class,x' + m);
+	ok('hasAttributes', d.hasAttributes());
+	var c = document.importNode(t.content, true);
+	ok('importNode frag', c.nodeType, 11);
+	ok('importNode deep', c.firstChild && c.firstChild.firstChild && c.firstChild.firstChild.nodeName, 'SPAN');
+	var w = document.createTreeWalker(c, 133), n, seen = [];
+	w.currentNode = c;
+	while ((n = w.nextNode()) !== null) seen.push(n.nodeType === 1 ? n.localName : n.nodeType);
+	ok('walker 133', seen.join(','), 'div,span,3,8,8,ia-x');
+	var w2 = document.createTreeWalker(document, 133);
+	w2.currentNode = c.firstChild;
+	ok('walker currentNode set', w2.currentNode, c.firstChild);
+	var mk = c.firstChild.childNodes[2];
+	var tx = document.createTextNode('X');
+	mk.parentNode.insertBefore(tx, mk.nextSibling);
+	ok('insert after marker', mk.nextSibling, tx);
+	c.firstChild.removeAttribute('x' + m);
+	ok('removeAttribute', c.firstChild.getAttributeNames().join(','), 'class');
+	var host = document.createElement('div');
+	document.body.appendChild(host);
+	var r = host.attachShadow({ mode: 'open' });
+	r.appendChild(c);
+	ok('append frag to shadow', r.childNodes.length, 2);
+	ok('shadow querySelector', !!r.querySelector('ia-x'));
+	ok('shadow qs span', !!r.querySelector('div span'));
+});
+tryit('isConnected/ownerDocument', function () {
+	var t = document.createElement('template');
+	ok('template content ownerDocument differs', t.content.ownerDocument !== document);
+});
+tryit('customElements upgrade in shadow', function () {
+	var made = 0;
+	customElements.define('ia-y', class extends HTMLElement { constructor() { super(); made++; } });
+	var host = document.createElement('div');
+	document.body.appendChild(host);
+	var r = host.attachShadow({ mode: 'open' });
+	var t = document.createElement('template');
+	t.innerHTML = '<ia-y></ia-y>';
+	r.appendChild(document.importNode(t.content, true));
+	ok('upgraded on insert', made, 1);
+	ok('instance', r.firstChild instanceof customElements.get('ia-y'));
+});
+tryit('Symbol/attr misc', function () {
+	var e = document.createElement('div');
+	e.toggleAttribute('hidden', true);
+	ok('toggleAttribute', e.hasAttribute('hidden'));
+	ok('Element.prototype.attachShadow', typeof Element.prototype.attachShadow, 'function');
+	ok('ShadowRoot.prototype.adoptedStyleSheets', 'adoptedStyleSheets' in ShadowRoot.prototype || 'adoptedStyleSheets' in document);
+	ok('CSSStyleSheet.replaceSync', typeof CSSStyleSheet.prototype.replaceSync, 'function');
+	ok('queueMicrotask', typeof queueMicrotask, 'function');
+});
+setTimeout(function () {
+	document.getElementById('out').textContent = 'LIT ' + (res.length - fails) + '/' + res.length + '\n' + res.join('\n');
+	for (var i = 0; i < res.length; i++) if (res[i].indexOf('FAIL') === 0) console.error(res[i]);
+	console.error('LIT ' + (res.length - fails) + '/' + res.length);
+}, 200);
+</script></body></html>

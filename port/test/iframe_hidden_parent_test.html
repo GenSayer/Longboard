@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><title>iframes under hidden parents</title></head>
+<body>
+<p>Iframes inside display:none parents (prefix "IH "): served by port/tools/wsecho.py.</p>
+<div id="h1" style="display:none">
+	<p>hidden text</p>
+	<svg width="10" height="10"><g><rect width="5" height="5"/></g></svg>
+	<iframe id="f1" src="iframe_child.html?n=h1"></iframe>
+	<div><span><iframe src="iframe_child.html?n=deep"></iframe></span></div>
+</div>
+<div style="display:none"><div style="display:none"><iframe src="iframe_child.html?n=twice"></iframe></div></div>
+<script>
+var t0 = Date.now(), hello = {}, loads = {};
+function ok(c, msg) { console.error('IH ' + (c ? 'ok   ' : 'FAIL ') + msg); }
+window.addEventListener('message', function (e) {
+	var d = e.data;
+	if (d && d.hello) hello[d.hello] = (hello[d.hello] || 0) + 1;
+});
+/* added by script under a hidden parent */
+var d = document.createElement('div');
+d.style.display = 'none';
+var f2 = document.createElement('iframe');
+f2.src = 'iframe_child.html?n=added';
+f2.onload = function () { loads.added = (loads.added || 0) + 1; };
+d.appendChild(f2);
+document.body.appendChild(d);
+
+setTimeout(function () {
+	ok(hello.h1 === 1, 'markup iframe under display:none parent loads');
+	ok(hello.deep === 1, 'deeper inside the hidden parent loads');
+	ok(hello.twice === 1, 'under two hidden parents loads');
+	ok(hello.added === 1 && loads.added === 1, 'script-added under a hidden parent loads, fires load');
+	ok(document.getElementById('f1').contentWindow !== null, 'its contentWindow is there');
+	/* unhide: the frame shows without loading again */
+	document.getElementById('h1').style.display = 'block';
+	setTimeout(function () {
+		ok(hello.h1 === 1, 'unhiding the parent does not reload the frame (' + hello.h1 + ')');
+		/* hide it again and change src: loads the new page while hidden */
+		document.getElementById('h1').style.display = 'none';
+		document.getElementById('f1').src = 'iframe_child.html?n=h1b';
+		setTimeout(function () {
+			ok(hello.h1b === 1, 'changing src while hidden loads the new page');
+			console.error('IH done after ' + (Date.now() - t0) + ' ms');
+			for (var i = 0; i < 8; i++) console.error('IH pad ' + new Array(1500).join('x'));
+		}, 2500);
+	}, 1500);
+}, 4000);
+</script>
+</body></html>

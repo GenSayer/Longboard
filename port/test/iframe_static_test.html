@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><title>iframes in markup</title></head>
+<body>
+<p>Hidden iframes in the markup (prefix "IS "), then a rebuild.</p>
+<iframe src="iframe_child.html?n=s1" style="display:none"></iframe>
+<iframe src="iframe_child.html?n=s2" style="visibility:hidden"></iframe>
+<iframe src="iframe_child.html?n=s3" width="0" height="0" style="border:0"></iframe>
+<div style="display:none"><iframe src="iframe_child.html?n=s4"></iframe></div>
+<iframe src="iframe_child.html?n=s5"></iframe>
+<script>
+var got = {}, t0 = Date.now();
+window.addEventListener('message', function (e) { if (e.data && e.data.hello) got[e.data.hello] = 1; });
+setTimeout(function () {
+	var p = document.createElement('p');
+	p.textContent = 'rebuilt';
+	document.body.insertBefore(p, document.body.firstChild);
+}, 1500);
+setTimeout(function () {
+	['s1', 's2', 's3', 's4', 's5'].forEach(function (n) {
+		console.error('IS ' + (got[n] ? 'ok   ' : 'FAIL ') + n + ' loaded');
+	});
+	console.error('IS done');
+	for (var i = 0; i < 8; i++) console.error('IS pad ' + new Array(1500).join('x'));
+}, 5000);
+</script>
+</body></html>

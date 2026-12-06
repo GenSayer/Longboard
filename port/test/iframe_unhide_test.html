@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><title>iframe unhide</title></head>
+<body>
+<p>An iframe whose parent starts display:none and is shown after 2 s: the
+green frame should appear below, loaded once (prefix "IU ").</p>
+<div id="h" style="display:none"><iframe src="iframe_child.html?n=shown" style="height:60px"></iframe></div>
+<p>after the frame</p>
+<script>
+var hello = 0;
+window.addEventListener('message', function (e) { if (e.data && e.data.hello) hello++; });
+setTimeout(function () { document.getElementById('h').style.display = 'block'; }, 2000);
+setTimeout(function () {
+	console.error('IU ' + (hello === 1 ? 'ok   ' : 'FAIL ') + 'loaded once (' + hello + ')');
+	console.error('IU done');
+	for (var i = 0; i < 8; i++) console.error('IU pad ' + new Array(1500).join('x'));
+}, 4000);
+</script>
+</body></html>

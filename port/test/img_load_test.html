@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><title>Image load event test</title>
+<style>
+/* Images that fade in from their load event (Yahoo's carousel). Each
+   image starts at opacity 0 and is shown by its handler. */
+body { font: 15px sans-serif; margin: 16px; }
+img { width: 160px; opacity: 0; margin: 4px; border: 2px solid #888; }
+img.shown { opacity: 1; }
+</style></head><body>
+<p>Three images should show, and the log should read
+"1 load, 2 load, 3 load, 4 error".</p>
+<img id="i1" src="fit_test.png" onload="this.className='shown'; log('1 load')">
+<img id="i2" src="fit_test.png">
+<span id="slot"></span>
+<p id="log">no events</p>
+<script>
+var seen = [];
+function log(s) { seen.push(s); seen.sort();
+  document.getElementById('log').textContent = seen.join(', '); }
+document.getElementById('i2').addEventListener('load', function () {
+  this.className = 'shown'; log('2 load'); });
+var i3 = document.createElement('img');
+i3.onload = function () { i3.className = 'shown'; log('3 load'); };
+i3.src = 'fit_test.png';
+document.getElementById('slot').appendChild(i3);
+var i4 = document.createElement('img');
+i4.onerror = function () { log('4 error'); };
+i4.src = 'no_such_image.png';
+document.getElementById('slot').appendChild(i4);
+</script>
+</body></html>

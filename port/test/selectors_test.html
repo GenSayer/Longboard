@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><title>Selectors test</title>
+<style>
+body { font: 15px sans-serif; margin: 16px; }
+p { margin: 4px 0; padding: 4px 8px; background: #f88; }
+/* each rule turns its row green when it works */
+:is(.a1, .nothing) { background: #8e8; }
+body :where(#a2) { background: #8e8; }
+div :is(span, b).a3 { background: #8e8; display: block; padding: 4px 8px; }
+.a4:is(.bad >>> x, .a4) { background: #8e8; }
+.a5:hover, .a5:focus-visible, .a5 { background: #8e8; }
+a.a6:any-link { background: #8e8; display: block; padding: 4px 8px; }
+.a7:not(:defined) { display: none; }
+.a7:defined { background: #8e8; }
+:scope .a8 { background: #8e8; }
+/* specificity: :where() adds nothing, so the plain class below wins */
+:where(.a9.a9.a9) { background: #f88; }
+.a9 { background: #8e8; }
+/* and :is() takes its argument's, so this id beats the next class */
+:is(#a10) { background: #8e8; }
+.a10 { background: #f88; }
+@media (hover: hover) { .m1 { background: #8e8; } }
+@media (pointer: fine) { .m2 { background: #8e8; } }
+@media (orientation: landscape) { .m3 { background: #8e8; } }
+@media (prefers-reduced-motion: no-preference) { .m4 { background: #8e8; } }
+@media (prefers-reduced-motion: reduce) { .m5 { background: #f88; } }
+.m5 { background: #8e8; }
+/* Selectors 4 :not() with compounds and lists (CNN's header) */
+body:not(.x.y):not(.z.w) .n1 { background: #8e8; }
+.n2:not(.n2.n2b) { background: #8e8; }
+.n2b { background: #8e8; }
+.n2b:not(.n2.n2b) { background: #f88; }
+p.n3:not(.q, .r, div) { background: #8e8; }
+p.n4:not(p.n4) { background: #f88; }
+p.n4 { background: #8e8; }
+</style></head>
+<body>
+<h2>Selectors and media features</h2>
+<div>Every numbered row should be green.</div>
+<p class="a1">1 :is(.a1, .nothing)</p>
+<p id="a2">2 :where(#a2)</p>
+<div><span class="a3">3 div :is(span, b).a3</span></div>
+<p class="a4">4 a bad argument in :is() is skipped, not the rule</p>
+<p class="a5">5 a list holding :focus-visible keeps its rule</p>
+<div><a class="a6" href="#x">6 :any-link</a></div>
+<p class="a7">7 :defined (and :not(:defined) hides nothing)</p>
+<p class="a8">8 :scope</p>
+<p class="a9">9 :where() adds no specificity</p>
+<p class="a10" id="a10">10 :is() takes its argument's specificity</p>
+<p class="m1">11 @media (hover: hover)</p>
+<p class="m2">12 @media (pointer: fine)</p>
+<p class="m3">13 @media (orientation: landscape)</p>
+<p class="m4">14 @media (prefers-reduced-motion: no-preference)</p>
+<p class="m5">15 (prefers-reduced-motion: reduce) doesn't match</p>
+<p class="n1">16 body:not(.x.y) compound</p>
+<p class="n2">17 :not(.a.b) on an element with only .a</p>
+<p class="n2 n2b">18 :not(.a.b) excludes an element with both (stays green)</p>
+<p class="n3">19 :not(.q, .r, div) list</p>
+<p class="n4">20 p:not(p.n4) excludes itself</p>
+</body></html>

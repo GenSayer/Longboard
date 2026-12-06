@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><title>Subscribe flex test</title>
+<style>
+/* Hackaday's sidebar newsletter form: a flex row of a growing label
+   holding a 100%-wide input, and a 35%-wide submit button. The button
+   should keep its "SUBSCRIBE" label whole. */
+body { background: #222; color: #fff; font-family: sans-serif; }
+.box { width: 300px; margin: 10px; background: #333; }
+.row { display: flex; gap: 4px; max-width: 550px; }
+.row label { display: flex; flex-grow: 10; }
+.field { width: 100%; padding: 5px 10px; border: 1px solid #fff; color: #fff; background: #000; }
+.submit { float: left; width: 35%; border: 0; background-color: #F3BF10; color: #000;
+  font-size: 1rem; font-weight: 600; line-height: 1; padding: 10px; text-transform: uppercase; }
+</style></head><body>
+<div class="box"><form><div class="row">
+<label><input type="email" class="field" placeholder="Enter Email Address"></label>
+<div style="position: absolute; left: -5000px;"><input type="text"></div>
+<input type="submit" class="submit" value="Subscribe">
+</div></form></div>
+<p>The buttons above should read SUBSCRIBE in capitals (text-transform).</p>
+<div class="box" style="width:200px"><form><div class="row">
+<label><input type="email" class="field" placeholder="Enter Email Address"></label>
+<input type="submit" class="submit" value="Subscribe">
+</div></form></div>
+</body></html>

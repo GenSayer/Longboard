@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>unhandledrejection</title></head>
+<body>
+<pre id="o"></pre>
+<script>
+var got = [], o = document.getElementById('o');
+function show(s) { o.textContent += s + '\n'; }
+addEventListener('unhandledrejection', function (e) {
+	got.push('listener:' + (e.reason && e.reason.message) + ':' +
+		(e instanceof PromiseRejectionEvent) + ':' + (e.promise instanceof Promise));
+});
+window.onunhandledrejection = function (e) { got.push('handler:' + (e.reason && e.reason.message)); };
+/* unhandled: one event each for listener and handler */
+Promise.reject(new Error('A'));
+/* handled in the same task: no event */
+var p = Promise.reject(new Error('B'));
+p.catch(function () {});
+/* handled in a later microtask: no event either */
+var q = Promise.reject(new Error('C'));
+Promise.resolve().then(function () { q.catch(function () {}); });
+/* rejected later, from a timer */
+setTimeout(function () { Promise.reject(new Error('D')); }, 10);
+/* handled after its unhandledrejection: rejectionhandled */
+var late = Promise.reject(new Error('E'));
+addEventListener('rejectionhandled', function (e) {
+	got.push('handled:' + (e.reason && e.reason.message) + ':' + (e.promise === late));
+});
+setTimeout(function () { late.catch(function () {}); }, 50);
+setTimeout(function () {
+	var want = 'listener:A:true:true,handler:A,listener:E:true:true,handler:E,listener:D:true:true,handler:D,handled:E:true';
+	show(got.join(','));
+	show(got.join(',') === want ? 'PASS unhandledrejection' : 'FAIL unhandledrejection, wanted ' + want);
+}, 300);
+</script>
+</body></html>

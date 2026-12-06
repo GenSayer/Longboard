@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AVIF test</title>
+<style>
+body { font-family: sans-serif; background: #fff; }
+.row { margin: 6px 0; }
+.cell { display: inline-block; vertical-align: top; margin: 4px; text-align: center; font-size: 12px; }
+.check { background-color: #c00; padding: 4px; }
+.s img { width: 160px; }
+</style>
+</head>
+<body>
+<h3>AVIF (lbavif.dll: libavif + dav1d) test</h3>
+<p>Files from libavif's tests/data, opened
+from this checkout (file: URLs). Alpha images sit on red. Needs lbavif.dll
+next to netsurf.exe; without it every image here is broken and the
+picture element shows its PNG fallback.</p>
+
+<div class="row s">
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/sofa_grid1x5_420.avif"><br>8 bit 4:2:0 (grid)</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/colors_hdr_srgb.avif"><br>10 bit 4:4:4</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/weld_sato_12B_8B_q0.avif"><br>12 bit 4:4:4</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/colors-animated-12bpc-keyframes-0-2-3.avif"><br>12 bit 4:2:2</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/paris_icc_exif_xmp.avif"><br>8 bit 4:4:4, ICC</div>
+</div>
+
+<div class="row">
+<div class="cell check"><img src="../../thirdparty/libavif/tests/data/abc_color_irot_alpha_NOirot.avif"><br>alpha, no irot</div>
+<div class="cell check"><img src="../../thirdparty/libavif/tests/data/abc_color_irot_alpha_irot.avif"><br>alpha, irot (turned)</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/clap_irot_imir_non_essential.avif"><br>clap+irot+imir</div>
+<div class="cell check"><img src="../../thirdparty/libavif/tests/data/colors-animated-8bpc-alpha-exif-xmp.avif"><br>animated (frame 1)</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/sofa_grid1x5_420.avif" width="200"><br>grid 1x5</div>
+</div>
+
+<div class="row">
+<div class="cell">
+<picture>
+<source srcset="../../thirdparty/libavif/tests/data/seine_sdr_gainmap_srgb.avif" type="image/avif">
+<img src="../../thirdparty/libpng/contrib/testpngs/rgb-8.png" width="200">
+</picture><br>picture: avif source, png fallback</div>
+<div class="cell"><img src="../../thirdparty/libavif/tests/data/poc_b_506387278.avif"><br>broken file (should fail)</div>
+</div>
+</body>
+</html>

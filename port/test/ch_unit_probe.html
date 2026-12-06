@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ch unit probe</title>
+<style>
+#a { width: 5ch; height: 10px; background: green; }
+#b { float: left; background: olive; }
+#out { clear: both; font: 14px monospace; }
+</style>
+</head>
+<body>
+<div id="a"></div>
+<div id="b">00000</div>
+<div id="out"></div>
+<script>
+onload = function () {
+	var a = document.getElementById('a'), b = document.getElementById('b');
+	document.getElementById('out').textContent = '5ch ' + a.offsetWidth +
+		' | "00000" ' + b.offsetWidth;
+	if (a.offsetWidth != b.offsetWidth)
+		document.getElementById('out').style.background = 'red';
+};
+</script>
+</body>
+</html>

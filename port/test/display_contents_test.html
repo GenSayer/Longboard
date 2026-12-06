@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><title>display: contents test</title>
+<style>
+/* display: contents removes an element's own box; its children take
+   its place in the parent (CNN's header nav). */
+body { font: 15px sans-serif; margin: 16px; }
+.row { display: flex; gap: 8px; background: #eee; padding: 4px; margin: 8px 0; width: 600px; }
+.row > * , .row .item { background: #8e8; padding: 4px 8px; }
+.contents { display: contents; }
+.contents.bad { background: #f88; border: 4px solid red; padding: 20px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 400px; }
+.grid .item { background: #8e8; padding: 4px; }
+</style></head><body>
+<p>1. Flex row: A, B, C, D should be four separate green items in one row,
+with no red anywhere.</p>
+<div class="row">
+  <span class="item">A</span>
+  <div class="contents bad"><span class="item">B</span><span class="item">C</span></div>
+  <span class="item">D</span>
+</div>
+<p>2. Grid: six cells in two rows of three.</p>
+<div class="grid">
+  <div class="item">1</div>
+  <div class="contents bad"><div class="item">2</div><div class="item">3</div><div class="item">4</div></div>
+  <div class="item">5</div><div class="item">6</div>
+</div>
+<p>3. Nested: X, Y, Z in one row.</p>
+<div class="row"><div class="contents"><div class="contents"><span class="item">X</span><span class="item">Y</span></div></div><span class="item">Z</span></div>
+<p>4. Text directly inside: "plain text" then E, in one row.</p>
+<div class="row"><div class="contents">plain text</div><span class="item">E</span></div>
+</body></html>

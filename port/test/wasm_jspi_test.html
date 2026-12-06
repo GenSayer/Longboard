@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebAssembly JS Promise Integration</title>
+<style>
+body { font-family: sans-serif; }
+.p { padding: 2px 6px; margin: 2px 0; }
+.ok { background: #8f8; }
+.bad { background: #f88; }
+</style>
+</head>
+<body>
+<h1>WebAssembly JS Promise Integration (JSPI)</h1>
+<p>WebAssembly.Suspending imports pause a WebAssembly.promising call until
+their promise settles. Module from port/test/wasm_jspi_test.wat
+(wat2wasm --enable-exceptions), put in with port/tools/mkwasmpage.py.</p>
+<div id="sum" class="p"></div>
+<div id="out"></div>
+<script>
+var WASM = new Uint8Array([
+0,97,115,109,1,0,0,0,1,14,3,96,1,127,1,127,96,0,1,127,96,1,111,0,
+2,30,3,2,106,115,3,103,101,116,0,0,2,106,115,4,115,121,110,99,0,1,2,106,
+115,3,116,97,103,4,0,2,3,6,5,0,0,0,1,1,6,6,1,127,1,65,0,11,
+7,52,5,5,116,111,116,97,108,3,0,3,115,117,109,0,2,4,100,101,101,112,0,4,
+12,99,97,116,99,104,95,114,101,106,101,99,116,0,5,12,110,111,95,112,114,111,109,105,
+115,105,110,103,0,6,10,121,5,41,1,2,127,2,64,3,64,32,1,32,0,79,13,1,
+32,1,65,1,106,33,1,32,2,32,1,16,0,106,33,2,32,2,36,0,12,0,11,11,
+32,2,11,24,0,32,0,69,4,127,65,228,0,16,0,5,65,1,32,0,65,1,107,16,
+3,106,11,11,6,0,32,0,16,3,11,23,0,2,111,31,64,1,0,0,0,65,127,16,
+0,26,11,65,0,15,11,26,65,7,11,21,0,2,111,31,64,1,0,0,0,16,1,26,
+11,65,0,15,11,26,65,9,11]);
+var out = document.getElementById('out');
+var npass = 0, nfail = 0;
+function line(ok, text) {
+	var d = document.createElement('div');
+	d.className = 'p ' + (ok ? 'ok' : 'bad');
+	d.appendChild(document.createTextNode((ok ? 'PASS ' : 'FAIL ') + text));
+	out.appendChild(d);
+	if (ok) npass++; else nfail++;
+	var s = document.getElementById('sum');
+	s.className = 'p ' + (nfail ? 'bad' : 'ok');
+	s.textContent = npass + ' passed, ' + nfail + ' failed';
+}
+function check(name, got, want) {
+	line(got === want, name + ': ' + String(got) + (got === want ? '' : ' (want ' + String(want) + ')'));
+}
+if (typeof WebAssembly !== 'object' || !WebAssembly.promising) {
+	line(false, 'no WebAssembly.promising');
+} else {
+	var calls = 0;
+	var x = new WebAssembly.Instance(new WebAssembly.Module(WASM), { js: {
+		get: new WebAssembly.Suspending(function (i) {
+			calls++;
+			if (i < 0) return Promise.reject(new Error('no'));
+			return new Promise(function (ok) { setTimeout(function () { ok(i * 10); }, 1); });
+		}),
+		sync: new WebAssembly.Suspending(function () { return 1; }),
+		tag: WebAssembly.JSTag
+	} }).exports;
+	var sum = WebAssembly.promising(x.sum);
+	var p = sum(5);
+	check('promising returns a promise', p instanceof Promise, true);
+	check('the call ran up to the first suspension', x.total.value, 0);
+	p.then(function (v) {
+		check('five suspensions, summed', v, 150);
+		check('the import was called five times', calls, 5);
+		return WebAssembly.promising(x.deep)(50);
+	}).then(function (v) {
+		check('suspended 50 calls deep', v, 1050);
+		return WebAssembly.promising(x.catch_reject)();
+	}).then(function (v) {
+		check('a rejection is thrown in and caught', v, 7);
+		check('without promising: SuspendError', x.no_promising(), 9);
+		var a = WebAssembly.promising(x.sum)(3), b = WebAssembly.promising(x.sum)(4);
+		return Promise.all([a, b]);
+	}).then(function (v) {
+		check('two calls suspended at once', v.join(','), '60,100');
+		check('SuspendError is a WebAssembly class', typeof WebAssembly.SuspendError, 'function');
+		document.title = 'done';
+	}, function (e) {
+		line(false, 'rejected: ' + e);
+	});
+}
+</script>
+</body>
+</html>

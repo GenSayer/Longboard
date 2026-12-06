@@ -1,0 +1,19 @@
+{
+  "bearssl": {},
+  "libcss": {},
+  "libdom": {},
+  "libdom-xml": {},
+  "libexpat": {},
+  "libhubbub": {},
+  "libnsbmp": {},
+  "libnsgif": {},
+  "libnsutils": {},
+  "libparserutils": {},
+  "libsvgtiny": {},
+  "libutf8proc": {},
+  "libwapcaplet": {},
+  "libwebp": {},
+  "netsurf-core": {},
+  "quickjs": {},
+  "tls-core": {}
+}

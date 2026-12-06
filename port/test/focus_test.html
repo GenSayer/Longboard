@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><title>Focus test</title>
+<style>
+/* Rows 60px apart from y=10, controls at x 10-150, results at x 300.
+ * Driven by keys and clicks. */
+body { margin: 0; font: 14px sans-serif; }
+.row { position: absolute; left: 0; height: 60px; width: 700px; }
+.ctl { position: absolute; top: 0; height: 24px; width: 140px; display: block; }
+.res { position: absolute; left: 300px; top: 0; width: 200px; height: 24px;
+	background: #2a2; color: #fff; display: none; }
+.log { position: absolute; left: 520px; top: 0; font-size: 12px; }
+
+/* 1: Tab order t1, t2, tk; Enter follows t2 to #tgt, Space checks tk */
+#tgt { display: none; }
+#tgt:target { display: block; }
+#tk:checked ~ .tkr { display: block; }
+
+/* 2: a:hover restyles in place */
+a.hv { color: #00c; }
+a.hv:hover { color: #fff; background: #c00; }
+
+/* 3: :active while pressed */
+.act { background: #456; color: #fff; }
+.act:active { background: #c00; }
+
+/* 5: el.click() on a hidden checkbox */
+#jc { display: none; }
+#jc:checked ~ .jcr { display: block; }
+</style></head>
+<body>
+
+<div class="row" style="top: 10px">
+<a href="#x1" id="t1" class="ctl" style="left: 10px">1 tab one</a>
+<a href="#tgt" id="t2" class="ctl" style="left: 120px; width: 80px">1 two</a>
+<input type="checkbox" id="tk" style="position:absolute; left: 220px; top: 0">
+<div id="tgt" class="res">TARGET</div>
+<div class="res tkr" style="top: 30px">CHECKED</div>
+</div>
+
+<div class="row" style="top: 70px">
+<a href="#x2" class="ctl hv" style="left: 10px">2 hover link</a>
+</div>
+
+<div class="row" style="top: 130px">
+<div class="ctl act" style="left: 10px">3 press me</div>
+</div>
+
+<div class="row" style="top: 190px">
+<label for="fi" class="ctl" style="left: 10px; background: #456; color: #fff">4 name label</label>
+<input id="fi" type="text" style="position: absolute; left: 160px; top: 0; width: 120px">
+</div>
+
+<div class="row" style="top: 250px">
+<input type="checkbox" id="jc">
+<button type="button" class="ctl" style="left: 10px" onclick="document.getElementById('jc').click()">5 js click</button>
+<div class="res jcr">JS CLICKED</div>
+</div>
+
+<div class="row" style="top: 310px">
+<button type="button" class="ctl" style="left: 10px" id="fb">6 focus field</button>
+<div class="log" id="log6">active: ?</div>
+</div>
+
+<div class="row" style="top: 370px">
+<form action="focus_test.html?submitted" id="f7">
+<input type="submit" value="7 submit" class="ctl" style="left: 10px">
+</form>
+<div class="log" id="log7">submit: none</div>
+</div>
+
+<script>
+document.getElementById('fb').addEventListener('click', function () {
+	document.getElementById('fi').focus();
+	var a = document.activeElement;
+	document.getElementById('log6').textContent =
+		'active: ' + (a ? (a.id || a.tagName) : 'null');
+});
+document.getElementById('f7').addEventListener('submit', function (e) {
+	e.preventDefault();
+	document.getElementById('log7').textContent = 'submit: cancelled';
+});
+document.getElementById('fi').addEventListener('focus', function () {
+	document.getElementById('log6').textContent += ' +focus';
+});
+</script>
+</body></html>

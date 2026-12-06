@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Window named access</title>
+<style>body { background: #f00; }</style>
+</head>
+<body>
+<h1>Window named access</h1>
+<p>Each line should say PASS.</p>
+<div id="item">item div</div>
+<div id="alert">id shadowed by window.alert</div>
+<pre id="out"></pre>
+<script>
+var out = document.getElementById('out');
+function t(name, ok) {
+  var l = document.createElement('div');
+  l.textContent = (ok ? 'PASS ' : 'FAIL ') + name;
+  if (!ok) l.style.background = '#f00';
+  out.appendChild(l);
+}
+t('bare id is the element', typeof item === 'object' && item === document.getElementById('item'));
+t('window.id', window.item === item);
+t('"id" in window', 'item' in window);
+t('globals win over ids', typeof alert === 'function');
+var threw = false;
+try { noSuchNameAnywhere; } catch (e) { threw = e instanceof ReferenceError; }
+t('missing name still throws ReferenceError', threw);
+t('typeof missing is undefined', typeof noSuchNameAnywhere === 'undefined');
+var d = document.createElement('div'); d.id = 'later'; document.body.appendChild(d);
+t('element added later', typeof later === 'object' && later === d);
+var item2 = 5; t('var declarations win', item2 === 5);
+t('hasOwnProperty still reachable', typeof window.hasOwnProperty === 'function');
+/* the page starts red: only a script that ran to the end clears it */
+document.body.style.background = '#fff';
+</script>
+</body>
+</html>

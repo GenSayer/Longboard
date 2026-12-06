@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>grid percentage height probe</title>
+<style>
+.w { width: 10px; height: 10px; position: relative; }
+.g { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 50px; }
+.i { font: 10px/1 Ahem; width: 100%; height: 100%; background: teal; }
+.j { font: 10px/1 Ahem; background: olive; }
+#out { font: 14px monospace; padding-top: 60px; }
+</style>
+</head>
+<body>
+<div class="w"><div class="g" id="g"><div class="i">XXX</div><div class="j">XXXXX</div></div></div>
+<div id="out"></div>
+<script>
+onload = function () {
+	var g = document.getElementById('g'), r = [];
+	r.push('grid ' + g.offsetWidth + 'x' + g.offsetHeight);
+	for (var k = g.firstChild; k; k = k.nextSibling)
+		r.push(k.offsetLeft + ',' + k.offsetTop + ' ' +
+			k.offsetWidth + 'x' + k.offsetHeight);
+	document.getElementById('out').textContent = r.join(' | ') +
+		' (want 0,0 30x50 | 30,0 50x50)';
+};
+</script>
+</body>
+</html>

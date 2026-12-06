@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CSS leftovers: :indeterminate, *|, custom properties, filter, transform</title>
+<style>
+:root { --accent: #c33; --gap: calc(4px * 2); --font: "Times New Roman", serif; }
+#a { --local: 12px solid; }
+progress:indeterminate { outline: 2px solid red; }
+*|p.ns { color: green; }
+|p.none { color: blue; }
+</style>
+</head>
+<body>
+<progress id="p1"></progress> <progress id="p2" value="3" max="10"></progress>
+<p class="ns">*|p: green</p>
+<p id="a">custom properties</p>
+<pre id="out"></pre>
+<script>
+addEventListener('load', function () { setTimeout(function () { try { run(); } catch (e) { document.getElementById('out').textContent = 'run threw ' + e + ' ' + (e && e.stack); } }, 0); });
+function run() {
+var o = [], a = document.getElementById('a');
+function t(label, f) {
+	var r;
+	try { r = f(); } catch (e) { r = 'throws ' + e.name; }
+	o.push(label + ' -> ' + JSON.stringify(r));
+}
+t('qSA progress:indeterminate', function () {
+	return Array.prototype.map.call(document.querySelectorAll('progress:indeterminate'),
+		function (e) { return e.id; }).join(',');
+});
+t('CSS.supports selector(:indeterminate)', function () { return CSS.supports('selector(:indeterminate)'); });
+t('CSS.supports selector(*|p)', function () { return CSS.supports('selector(*|p)'); });
+t('--accent on #a', function () { return getComputedStyle(a).getPropertyValue('--accent'); });
+t('--gap', function () { return getComputedStyle(a).getPropertyValue('--gap'); });
+t('--font', function () { return getComputedStyle(a).getPropertyValue('--font'); });
+t('--local', function () { return getComputedStyle(a).getPropertyValue('--local'); });
+t('--missing', function () { return getComputedStyle(a).getPropertyValue('--missing'); });
+t('CSS.supports filter', function () { return CSS.supports('filter', 'grayscale(1) blur(2px)'); });
+t('CSS.supports -webkit-filter', function () { return CSS.supports('-webkit-filter', 'sepia(50%)'); });
+t('CSS.supports transform rotate', function () { return CSS.supports('transform', 'rotate(10deg) skewX(5deg)'); });
+t('style.filter set', function () { a.style.setProperty('filter', 'invert(0.5)'); return a.style.getPropertyValue('filter'); });
+t('style.filter bad', function () { a.style.setProperty('filter', 'invert(nope)'); return a.style.getPropertyValue('filter'); });
+document.getElementById('out').textContent = o.join('\n');
+}
+</script>
+</body>
+</html>

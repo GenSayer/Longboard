@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>video test</title>
+<!-- legacy-Windows port: <video> through lbvideo.dll (html5_dom.js,
+     qjs_media_impl.h, html/media_ui.h).  The first video has controls and
+     sound (MPEG-1 + MP2, 160x120); the second plays muted on its own and
+     loops; the third has only a width, so its height comes from the
+     video's own ratio; the fourth is a format this build may not decode
+     (VP9), so it shows its fallback or stays blank.  The text below
+     reports what the script sees: canPlayType, the events, videoWidth and
+     videoHeight, and the box sizes once the metadata is in. -->
+<style>
+video { border: 1px solid #888; }
+</style>
+</head>
+<body>
+<p><video id="v1" controls src="media/video/mpeg1.mpg"></video> mpeg1.mpg, controls</p>
+<p><video id="v2" autoplay muted loop src="media/video/mpeg1_noaudio.mpg"></video>
+mpeg1_noaudio.mpg, autoplay muted loop</p>
+<p><video id="v3" controls width="320" src="media/video/mpeg1.mpg"></video> width=320</p>
+<p><video id="v4" controls>
+<source src="media/video/vp9.webm" type="video/webm; codecs=vp9,opus">
+<span id="fb">fallback: no VP9</span>
+</video> vp9.webm</p>
+<pre id="out">...</pre>
+<script>
+var log = [];
+function say(t) { log.push(t); document.getElementById('out').textContent = log.join('\n'); }
+var v = document.createElement('video');
+['video/mpeg', 'video/ogg; codecs="theora, vorbis"', 'video/webm; codecs="vp8, vorbis"',
+	'video/webm; codecs="vp9"', 'video/webm; codecs="av01.0.05M.08"',
+	'video/mp4; codecs="avc1.42E01E"', 'video/mp4; codecs="av01.0.05M.08"'].forEach(function (t) {
+	say('canPlayType(' + t + ') = "' + v.canPlayType(t) + '"');
+});
+['v1', 'v2', 'v3', 'v4'].forEach(function (id) {
+	var e = document.getElementById(id);
+	['loadedmetadata', 'canplay', 'playing', 'ended', 'error', 'resize'].forEach(function (ev) {
+		e.addEventListener(ev, function () {
+			var r = e.getBoundingClientRect();
+			say(id + ' ' + ev + ' video ' + e.videoWidth + 'x' + e.videoHeight +
+				' dur ' + (Math.round(e.duration * 100) / 100) +
+				' box ' + Math.round(r.width) + 'x' + Math.round(r.height) +
+				(e.error ? ' error ' + e.error.code : ''));
+		});
+	});
+});
+/* ?play: v1 played muted (no click needed), checked at 1.5 s, sought to
+ * 3.5 s, and its end awaited */
+if (location.search === '?play') {
+	var v1 = document.getElementById('v1'), t0;
+	v1.muted = true;
+	v1.addEventListener('canplay', function once() {
+		v1.removeEventListener('canplay', once);
+		t0 = Date.now();
+		v1.play().then(function () { say('play() resolved'); },
+			function (e) { say('play() rejected ' + e.name); });
+		setTimeout(function () {
+			say('v1 at 1.5 s wall: currentTime ' + (Math.round(v1.currentTime * 10) / 10));
+			v1.currentTime = 3.5;
+			say('v1 sought: currentTime ' + (Math.round(v1.currentTime * 10) / 10));
+		}, 1500);
+		v1.addEventListener('ended', function () {
+			say('v1 ended after ' + (Math.round((Date.now() - t0) / 100) / 10) +
+				' s wall, currentTime ' + v1.currentTime + ' paused ' + v1.paused);
+		});
+	});
+}
+setTimeout(function () {
+	['v1', 'v2', 'v3', 'v4'].forEach(function (id) {
+		var e = document.getElementById(id), r = e.getBoundingClientRect();
+		say('after 3 s: ' + id + ' paused ' + e.paused + ' t ' +
+			(Math.round(e.currentTime * 10) / 10) + ' box ' +
+			Math.round(r.width) + 'x' + Math.round(r.height));
+	});
+}, 3000);
+</script>
+</body>
+</html>

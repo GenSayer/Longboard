@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>default font size probe</title>
+<style>
+#a { font: 1.25em/1.2 serif; background: black; color: black; width: 200px; }
+#out { font: 14px monospace; }
+</style>
+</head>
+<body>
+<div id="a">X</div>
+<div id="out"></div>
+<script>
+onload = function () {
+	var a = document.getElementById('a');
+	var out = document.getElementById('out');
+	out.textContent = 'body ' + getComputedStyle(document.body).fontSize +
+		' | a ' + getComputedStyle(a).fontSize + ' lh ' +
+		getComputedStyle(a).lineHeight + ' height ' + a.offsetHeight +
+		' (want 16px, 20px, 24px)';
+	if (a.offsetHeight != 24)
+		out.style.background = 'red';
+};
+</script>
+</body>
+</html>

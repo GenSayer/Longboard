@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Intrinsic sizing test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+div.t { background: #9cf; border: 2px solid #036; padding: 4px; margin: 4px 0; }
+#w1 { width: min-content; }
+#w2 { width: max-content; }
+#w3 { width: fit-content; }
+#w4 { width: fit-content; }
+#w5 { width: auto; }
+.narrow { width: 200px; background: #eee; }
+</style>
+</head>
+<body>
+<div class="t" id="w1">1 min-content: one word per line</div>
+<div class="t" id="w2">2 max-content: on one line, as wide as its text</div>
+<div class="t" id="w3">3 fit-content: as wide as its text</div>
+<div class="narrow"><div class="t" id="w4">4 fit-content in 200px: wraps at the parent's width, no wider</div></div>
+<div class="t" id="w5">5 auto: full width</div>
+</body>
+</html>

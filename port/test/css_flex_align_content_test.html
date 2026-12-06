@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>flex align-content</title>
+<style>
+.f { display: flex; flex-wrap: wrap; width: 20px; height: 120px; background: lightgray; margin: 0 4px 8px 0; }
+.fl { float: left; }
+.f div { width: 20px; flex: none; }
+.a { height: 10px; background: green; }
+.b { background: pink; }
+.b span { display: block; width: 10px; height: 20px; background: purple; }
+.c { height: 30px; background: orange; }
+p { clear: both; margin: 4px 0; font: 12px sans-serif; }
+</style>
+</head>
+<body>
+<p>Floats, left to right: stretch, flex-start, flex-end, center, space-between, space-around, space-evenly, wrap-reverse stretch, wrap-reverse flex-start.
+Grey shows where the free space went.</p>
+<div class="f fl"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="align-content: flex-start"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="align-content: flex-end"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="align-content: center"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="align-content: space-between"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="align-content: space-around"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="align-content: space-evenly"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="flex-wrap: wrap-reverse"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f fl" style="flex-wrap: wrap-reverse; align-content: flex-start"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<p>Not floated, same order:</p>
+<div style="display: flex; gap: 4px">
+<div class="f"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f" style="align-content: flex-start"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f" style="align-content: flex-end"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f" style="align-content: center"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+<div class="f" style="align-content: space-between"><div class="a"></div><div class="b"><span></span></div><div class="c"></div></div>
+</div>
+</body>
+</html>

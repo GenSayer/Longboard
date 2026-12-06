@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>import()</title>
+</head>
+<body>
+<p>import() of modules not loaded yet: each line should turn green.</p>
+<div id="a" style="color:red">FAIL import() of a module with a dependency</div>
+<div id="b" style="color:red">FAIL second import() gives the same module</div>
+<div id="c" style="color:red">FAIL import() of a missing module rejects</div>
+<div id="d" style="color:red">FAIL import() from a classic script after load</div>
+<script>
+function ok(id, text) {
+	var e = document.getElementById(id);
+	e.style.color = 'green';
+	e.textContent = 'ok ' + text;
+}
+var first;
+import('./dimport/mod.js').then(function (m) {
+	first = m;
+	if (m.value === 'mod+dep' && m.default() === 'hello')
+		ok('a', 'import() of a module with a dependency');
+	return import('./dimport/mod.js');
+}).then(function (m2) {
+	if (m2 === first) ok('b', 'second import() gives the same module');
+});
+import('./dimport/missing.js').then(function () {}, function (e) {
+	ok('c', 'import() of a missing module rejects: ' + e.message);
+});
+window.addEventListener('load', function () {
+	setTimeout(function () {
+		import('./dimport/dep.js').then(function (m) {
+			if (m.dep === 'dep') ok('d', 'import() from a classic script after load');
+		});
+	}, 50);
+});
+</script>
+</body>
+</html>

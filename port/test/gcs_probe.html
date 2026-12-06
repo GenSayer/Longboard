@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head><title>getComputedStyle probe</title>
+<style>#t { display: flex; color: rgb(0, 128, 0); flex-wrap: wrap; order: 2; opacity: 0.5; }</style>
+</head>
+<body>
+<div id="t">x</div>
+<pre id="o"></pre>
+<script>
+window.addEventListener('load', function () {
+	setTimeout(function () {
+		var t = document.getElementById('t');
+		var c = getComputedStyle(t);
+		var s = 'keys=' + Object.keys(c).length + ' in=' + ('flexDirection' in c) +
+			' fd=' + c.flexDirection + ' fw=' + c.flexWrap + ' order=' + c.order +
+			' disp=' + c.display + ' color=' + c.color + ' opacity=' + c.opacity +
+			' dashed=' + c.getPropertyValue('flex-wrap') + '\n';
+		t.style.flexDirection = 'column';
+		t.style.color = 'blue';
+		c = getComputedStyle(t);
+		s += 'after set: fd=' + c.flexDirection + ' color=' + c.color + ' keys=' + Object.keys(c).length + '\n';
+		s += 'expected: in=true fd=row fw=wrap order=2 disp=flex color=rgb(0, 128, 0) opacity=0.5; after: column, rgb(0, 0, 255)';
+		document.getElementById('o').textContent = s;
+	}, 300);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><title>iframe child</title></head>
+<body style="background:#dfd">
+<p id="p">child</p>
+<script>
+/* Loaded by iframe_test.html as iframe_child.html?n=NAME: says hello to
+ * its parent, echoes what the parent sends, and (n=nest) holds a frame of
+ * its own whose page writes to the top page. */
+var n = (location.search.match(/n=(\w+)/) || [])[1] || '?';
+document.getElementById('p').textContent = 'child ' + n;
+window.addEventListener('message', function (e) {
+	parent.postMessage({ echo: e.data, n: n, fromParent: e.source === parent }, '*');
+});
+if (window.top !== window.parent)
+	top.postMessage({ top: n }, '*');
+else
+	parent.postMessage({ hello: n, inFrame: window.top !== window,
+		sameTop: window.top === window.parent }, '*');
+if (n === 'nest') {
+	var f = document.createElement('iframe');
+	f.src = 'iframe_child.html?n=grand';
+	f.style.height = '40px';
+	document.body.appendChild(f);
+}
+</script>
+</body></html>

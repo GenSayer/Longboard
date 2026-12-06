@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><title>CNN nav test</title>
+<style>
+/* CNN's desktop header nav, its rules as served (2026-11): the nav and
+   its container are display: contents at 960px and wider, and the items
+   display: block at 1280px and wider. In a window at least 1280px wide
+   the links US, World, Politics should follow the logo in one row. */
+body { font: 15px sans-serif; margin: 16px; }
+.header__left{flex:none;align-items:center;height:40px;display:flex;background:#eee}
+.logo{width:60px;height:24px;background:#c00}
+.header__nav{height:auto;margin-left:16px;display:none;overflow:visible}
+.header__nav-item{padding:0 8px}
+@media screen and (width>=960px){body:not(.layout-homepage-mobile.kiln-edit-mode):not(.layout-homepage-mobile-app.kiln-edit-mode) .header__nav{flex-wrap:wrap;height:16px;display:contents;position:relative;overflow:hidden}}
+@media screen and (width>=960px){body:not(.layout-homepage-mobile.kiln-edit-mode):not(.layout-homepage-mobile-app.kiln-edit-mode) .header__nav-container{display:contents}}
+@media screen and (width>=1280px){body:not(.layout-homepage-mobile.kiln-edit-mode):not(.layout-homepage-mobile-app.kiln-edit-mode) .header__nav-item{display:block}}
+.probe1, .probe2, .probe3 { color: #c00; }
+@media screen and (width>=960px){ .probe1 { color: #080; } }
+@media screen and (min-width:960px){ .probe2 { color: #080; } }
+body:not(.a.b) .probe3 { color: #080; }
+.probe4, .probe5, .probe6, .probe7 { color: #c00; }
+@media (width > 960px) { .probe4 { color: #080; } }
+@media (width >= 960px) { .probe5 { color: #080; } }
+@media (960px <= width) { .probe6 { color: #080; } }
+@media screen and (width>=960px) and (width<=9999px) { .probe7 { color: #080; } }
+</style></head><body class="layout-homepage">
+<div class="header__left"><div class="logo"></div>
+<nav class="header__nav"><div class="header__nav-container">
+<div class="header__nav-item"><a href="#">US</a></div>
+<div class="header__nav-item"><a href="#">World</a></div>
+<div class="header__nav-item"><a href="#">Politics</a></div>
+</div></nav></div>
+<p class="probe1">probe 1: (width&gt;=960px) matches (green)</p>
+<p class="probe2">probe 2: (min-width:960px) matches (green)</p>
+<p class="probe3">probe 3: body:not(.a.b) matches (green)</p>
+<p class="probe4">probe 4: (width &gt; 960px)</p>
+<p class="probe5">probe 5: (width &gt;= 960px) with spaces</p>
+<p class="probe6">probe 6: (960px &lt;= width)</p>
+<p class="probe7">probe 7: (width&gt;=960px) and (width&lt;=9999px)</p>
+</body></html>

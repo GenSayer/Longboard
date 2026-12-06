@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Stacking order test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 14px 0 4px 0; }
+.box { width: 120px; height: 60px; padding: 4px; border: 1px solid black; }
+.wrap { position: relative; height: 90px; }
+
+/* 1: later sibling covers earlier; z-index puts the first on top */
+#t1 .a { position: absolute; left: 0; top: 0; background: #fc9; z-index: 2; }
+#t1 .b { position: absolute; left: 60px; top: 20px; background: #9cf; z-index: 1; }
+
+/* 2: positioned with auto z paints over later in-flow content */
+#t2 .a { position: absolute; left: 40px; top: 10px; background: #fc9; }
+#t2 .b { background: #9cf; }
+
+/* 3: negative z-index goes under in-flow text of its layer */
+#t3 { position: relative; z-index: 0; background: #eee; }
+#t3 .a { position: absolute; left: 0; top: 0; width: 300px; height: 40px; background: #f99; z-index: -1; }
+
+/* 4: z-index escapes a non-positioned parent but not a layer */
+#t4 .p { width: 200px; }
+#t4 .a { position: relative; z-index: 5; background: #9f9; }
+#t4 .b { position: absolute; left: 30px; top: 15px; background: #99f; z-index: 3; }
+
+/* 5: absolute child stays inside a clipping parent */
+#t5 { position: relative; width: 150px; height: 40px; overflow: hidden; border: 1px solid black; }
+#t5 .a { position: absolute; left: 100px; top: 0; width: 120px; height: 40px; background: #fc9; }
+
+/* 6: dropdown menu over the content after its header */
+#t6 .nav { position: relative; background: #ccc; height: 20px; }
+#t6 .menu { position: absolute; top: 20px; left: 10px; width: 140px; background: #ffd; border: 1px solid #888; z-index: 10; }
+#t6 .after { background: #9cf; height: 60px; }
+
+/* 7: flex item with z-index, no position */
+#t7 { display: flex; }
+#t7 div { width: 100px; height: 40px; }
+#t7 .a { background: #fc9; margin-right: -40px; z-index: 2; }
+#t7 .b { background: #9cf; z-index: 1; }
+</style>
+</head>
+<body>
+<h2>1. Orange (z 2) over blue (z 1), though blue comes later</h2>
+<div class="wrap" id="t1"><div class="box a">A z2</div><div class="box b">B z1</div></div>
+<h2>2. Positioned orange over the later in-flow blue</h2>
+<div class="wrap" id="t2"><div class="box a">A absolute</div><div class="box b">B in flow</div></div>
+<h2>3. Red bar under this text</h2>
+<div id="t3"><div class="a"></div>Text over a red bar with z-index -1, inside a layer.</div>
+<h2>4. Green (z 5) over purple (z 3), though green's parent is static</h2>
+<div class="wrap" id="t4"><div class="p"><div class="box a">A z5</div></div><div class="box b">B z3</div></div>
+<h2>5. Orange cut off by its box's border</h2>
+<div id="t5"><div class="a">clipped</div></div>
+<h2>6. Menu over the blue block after the header</h2>
+<div id="t6"><div class="nav">Header <div class="menu">Menu item one<br>Menu item two<br>Menu item three</div></div><div class="after">Content after the header</div></div>
+<h2>7. Orange flex item over blue</h2>
+<div id="t7"><div class="a">A z2</div><div class="b">B z1</div></div>
+</body>
+</html>

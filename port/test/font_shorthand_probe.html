@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>font shorthand probe</title>
+<style>
+p.one { font-family: serif; }
+p.two { font-weight: bold; font: 1em/normal serif; }
+#out { font: 14px monospace; }
+</style>
+</head>
+<body>
+<p class="one" id="a">This should be in a normal weight font.</p>
+<p class="two" id="b">This should be in a normal weight font.</p>
+<div id="out"></div>
+<script>
+onload = function () {
+	var r = [];
+	['a', 'b'].forEach(function (id) {
+		var e = document.getElementById(id), s = getComputedStyle(e);
+		r.push(id + ' h' + e.offsetHeight + ' fs ' + s.fontSize +
+			' lh ' + s.lineHeight + ' fw ' + s.fontWeight +
+			' ff ' + s.fontFamily);
+	});
+	document.getElementById('out').textContent = r.join(' | ');
+};
+</script>
+</body>
+</html>

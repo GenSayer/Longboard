@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html><head><title>workers</title></head>
+<body>
+<pre id="out"></pre>
+<script>
+/* Web Workers.  Lines start "W "; the last check pads the buffered log. */
+var out = document.getElementById('out'), pending = 0, done = false;
+function log(s) { out.textContent += s + '\n'; console.error('W ' + s); }
+function check(n, ok, extra) {
+	log((ok ? 'ok   ' : 'FAIL ') + n + (extra !== undefined ? ' ' + extra : ''));
+}
+function finish() {
+	if (done) return;
+	done = true;
+	log('done');
+	for (var i = 0; i < 8; i++) console.error('W pad ' + new Array(1500).join('x'));
+}
+function start() { pending++; }
+function end() { if (--pending === 0) finish(); }
+setTimeout(function () { log('timeout, ' + pending + ' left'); finish(); }, 15000);
+
+var code = [
+	"var got = [];",
+	"onmessage = function (e) {",
+	"  var d = e.data;",
+	"  if (d.op === 'echo') postMessage({ op: 'echo', v: d.v, self: typeof self,",
+	"    scope: self instanceof WorkerGlobalScope && self instanceof DedicatedWorkerGlobalScope,",
+	"    noDoc: typeof document === 'undefined', loc: location.protocol });",
+	"  if (d.op === 'buf') postMessage({ op: 'buf', len: d.b.byteLength, first: new Uint8Array(d.b)[0] });",
+	"  if (d.op === 'timer') { var n = 0, iv = setInterval(function () {",
+	"    if (++n === 3) { clearInterval(iv); setTimeout(function (a, b) { postMessage({ op: 'timer', n: n, a: a + b }); }, 10, 2, 3); } }, 5); }",
+	"  if (d.op === 'throw') throw new Error('boom');",
+	"  if (d.op === 'imp') { importScripts('data:text/javascript,var fromImport%3D42%3B');",
+	"    postMessage({ op: 'imp', v: typeof fromImport !== 'undefined' ? fromImport : 'no' }); }",
+	"  if (d.op === 'fetch') fetch(d.url).then(function (r) { return r.text(); })",
+	"    .then(function (t) { postMessage({ op: 'fetch', len: t.length, ok: t.indexOf('workers') >= 0 }); },",
+	"      function (e) { postMessage({ op: 'fetch', err: String(e) }); });",
+	"  if (d.op === 'clone') { try { postMessage({ f: function () {} }); }",
+	"    catch (e) { postMessage({ op: 'clone', name: e.name }); } }",
+	"  if (d.op === 'close') { postMessage({ op: 'closing' }); close(); postMessage({ op: 'after' }); }",
+	"};",
+	"postMessage({ op: 'ready', name: self.name, map: structuredClone(new Map([[1, 2]])).get(1) });"
+].join('\n');
+
+/* errors */
+check('Worker exists', typeof Worker === 'function' && typeof SharedWorker === 'function');
+try { new Worker('http://example.invalid/w.js'); check('cross-origin refused', false); }
+catch (e) { check('cross-origin refused', e.name === 'SecurityError', e.name); }
+
+var url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+check('createObjectURL', /^blob:/.test(url), url);
+var w = new Worker(url, { name: 'tester' });
+var buf = new Uint8Array([7, 8, 9]).buffer;
+start();
+w.postMessage({ op: 'echo', v: { a: [1, 2, { b: 'x' }], d: new Date(0) } });
+w.postMessage({ op: 'buf', b: buf }, [buf]);
+check('transfer detaches', buf.byteLength === 0, buf.byteLength);
+var t0 = Date.now(), seenAfter = false;
+w.onmessage = function (e) {
+	var d = e.data;
+	if (d.op === 'ready') {
+		check('ready, name, structuredClone(Map)', d.name === 'tester' && d.map === 2, JSON.stringify(d));
+	} else if (d.op === 'echo') {
+		check('echo', d.v.a[2].b === 'x' && d.v.d instanceof Date && d.self === 'object' &&
+			d.scope && d.noDoc, JSON.stringify(d));
+	} else if (d.op === 'buf') {
+		check('transferred buffer', d.len === 3 && d.first === 7);
+		w.postMessage({ op: 'timer' });
+	} else if (d.op === 'timer') {
+		check('worker timers', d.n === 3 && d.a === 5);
+		w.postMessage({ op: 'throw' });
+	} else if (d.op === 'imp') {
+		check('importScripts', d.v === 42, d.v);
+		w.postMessage({ op: 'fetch', url: location.href });
+	} else if (d.op === 'fetch') {
+		check('fetch from worker', d.ok === true, JSON.stringify(d));
+		w.postMessage({ op: 'clone' });
+	} else if (d.op === 'clone') {
+		check('DataCloneError', d.name === 'DataCloneError', d.name);
+		w.postMessage({ op: 'close' });
+	} else if (d.op === 'closing') {
+		setTimeout(function () {
+			check('close() stops posting', !seenAfter);
+			end();
+		}, 300);
+	} else if (d.op === 'after') {
+		seenAfter = true;
+	}
+};
+var errs = 0;
+w.onerror = function (e) {
+	if (errs++) { log('more errors: ' + e.message); return; }
+	check('error event', /boom/.test(e.message) && e.lineno > 0, e.message + ' ' + e.lineno);
+	e.preventDefault();
+	w.postMessage({ op: 'imp' });
+};
+
+/* text codecs and fetch bodies (the worker's fetch goes through these) */
+check('TextDecoder UTF-8', new TextDecoder().decode(new Uint8Array([0x68, 0xC3, 0xA9, 0xE2, 0x82, 0xAC])) === 'h\u00e9\u20ac');
+check('TextEncoder UTF-8', new TextEncoder().encode('\u00e9').join() === '195,169');
+check('TextDecoder stream', (function () { var d = new TextDecoder();
+	return d.decode(new Uint8Array([0xC3]), { stream: true }) + d.decode(new Uint8Array([0xA9])); })() === '\u00e9');
+start();
+new Response('h\u00e9').arrayBuffer().then(function (b) {
+	check('Response.arrayBuffer', b.byteLength === 3);
+	return fetch(location.href);
+}).then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+	check('fetch arrayBuffer', b.byteLength > 1000, b.byteLength); end();
+}, function (e) { check('fetch arrayBuffer', false, String(e)); end(); });
+
+/* data: URL worker, terminate */
+start();
+var w2 = new Worker('data:text/javascript,' + encodeURIComponent(
+	"onmessage=function(e){postMessage(e.data*2)};setInterval(function(){postMessage('tick')},20)"));
+var ticks = 0;
+w2.addEventListener('message', function (e) {
+	if (e.data === 'tick') { if (++ticks === 2) { w2.terminate();
+		setTimeout(function () { check('terminate', ticks === 2, ticks); end(); }, 200); } }
+	else check('data: worker', e.data === 42, e.data);
+});
+w2.postMessage(21);
+
+/* SharedWorker: two connections to one worker */
+start();
+var scode = "var n=0;onconnect=function(e){var p=e.ports[0];n++;" +
+	"p.onmessage=function(m){p.postMessage([m.data,n])}}";
+var surl = URL.createObjectURL(new Blob([scode]));
+var s1 = new SharedWorker(surl), s2 = new SharedWorker(surl);
+var sgot = 0;
+s1.port.onmessage = function (e) { check('shared 1', e.data[0] === 'a', JSON.stringify(e.data)); if (++sgot === 2) end(); };
+s2.port.onmessage = function (e) { check('shared 2, one worker', e.data[0] === 'b' && e.data[1] === 2, JSON.stringify(e.data)); if (++sgot === 2) end(); };
+s1.port.postMessage('a');
+s2.port.postMessage('b');
+log('main thread went on');
+</script>
+</body></html>

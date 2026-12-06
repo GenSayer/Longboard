@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Shadow DOM drawn</title>
+<style>body { font: 16px sans-serif; } .bar { width: 300px; height: 20px; margin: 4px 0; }</style>
+</head><body>
+<p>Every bar is green and says what it is; no red, and the light text
+"HIDDEN" never shows.</p>
+<x-plain>HIDDEN</x-plain>
+<x-slots><span slot="b">2. named slot b</span>(text also in the default slot) <span>3. default slot</span></x-slots>
+<x-styled></x-styled>
+<x-adopted></x-adopted>
+<div id="dsd"><template shadowrootmode="open"><div class="bar" style="background: green">6. declarative shadow root</div></template><div class="bar" style="background: red">HIDDEN</div></div>
+<x-fallback></x-fallback>
+<pre id="out"></pre>
+<script>
+var res = [], fails = 0;
+function ok(n, v, w) { var p = arguments.length < 3 ? v === true : v === w; if (!p) fails++; res.push((p ? 'PASS ' : 'FAIL ') + n + (p ? '' : ' (got ' + v + ')')); }
+function bar(text) { return '<div style="background: green; width: 300px; height: 20px; margin: 4px 0">' + text + '</div>'; }
+customElements.define('x-plain', class extends HTMLElement {
+	constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = bar('1. shadow content replaces light content'); }
+});
+customElements.define('x-slots', class extends HTMLElement {
+	constructor() {
+		super();
+		var r = this.attachShadow({ mode: 'open' });
+		r.innerHTML = '<div style="background: green; width: 300px"><slot name="b"></slot><br><slot></slot></div>';
+	}
+});
+customElements.define('x-styled', class extends HTMLElement {
+	constructor() {
+		super();
+		var r = this.attachShadow({ mode: 'open' });
+		r.innerHTML = '<style>:host { display: block; } .t { background: green; width: 300px; height: 20px; } p { color: red; }</style><div class="t">4. shadow &lt;style&gt; and :host</div>';
+	}
+});
+customElements.define('x-adopted', class extends HTMLElement {
+	constructor() {
+		super();
+		var r = this.attachShadow({ mode: 'open' }), s = new CSSStyleSheet();
+		s.replaceSync('.a { background: green; width: 300px; height: 20px; }');
+		r.adoptedStyleSheets = [s];
+		r.innerHTML = '<div class="a">5. adoptedStyleSheets</div>';
+	}
+});
+customElements.define('x-fallback', class extends HTMLElement {
+	constructor() {
+		super();
+		this.attachShadow({ mode: 'open' }).innerHTML = '<slot>' + bar('7. slot fallback content') + '</slot>';
+	}
+});
+window.addEventListener('load', function () {
+	var s = document.querySelector('x-slots');
+	ok('shadowRoot', s.shadowRoot instanceof ShadowRoot);
+	ok('assignedNodes', s.shadowRoot.querySelector('slot:not([name])').assignedNodes().length, 2);
+	ok('assignedSlot', s.firstChild.assignedSlot && s.firstChild.assignedSlot.getAttribute('name'), 'b');
+	ok('declarative', !!document.getElementById('dsd').shadowRoot);
+	ok('innerHTML get', document.querySelector('x-plain').shadowRoot.innerHTML.indexOf('1. shadow') > 0);
+	setTimeout(function () {
+		var r = document.querySelector('x-plain').shadowRoot.firstChild.getBoundingClientRect();
+		ok('shadow content laid out', r.width, 300);
+		document.getElementById('out').textContent = 'SD ' + (res.length - fails) + '/' + res.length + '\n' + res.join('\n');
+		for (var i = 0; i < res.length; i++) if (res[i].indexOf('FAIL') === 0) console.error(res[i]);
+		console.error('SD ' + (res.length - fails) + '/' + res.length);
+	}, 300);
+});
+</script></body></html>

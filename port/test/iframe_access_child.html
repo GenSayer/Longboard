@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><title>access child</title></head>
+<body style="background:#ddf">
+<p id="cp">child para</p>
+<script>
+/* Loaded by iframe_access_test.html: things for the parent to reach. */
+window.childValue = 42;
+function childAdd(a, b) { return a + b; }
+function childThrow() { throw new RangeError('thrown in the child'); }
+window.callParent = function () { return parent.parentFn(5); };
+window.feId = window.frameElement ? window.frameElement.id : null;
+window.parentTitle = parent.document.title;
+</script>
+</body></html>

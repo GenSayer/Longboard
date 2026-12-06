@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ahem size probe</title>
+<style>
+.a { font: 10px/1 Ahem; }
+.b { font: 20px/1 Ahem; }
+.c { font: 13px/1 Ahem; }
+span { display: inline-block; }
+#out { font: 16px monospace; }
+</style>
+</head>
+<body>
+<p>Each Ahem line should measure 6 em wide and 1 em high (needs Ahem installed).</p>
+<div class="a"><span id="a">XX XXX</span></div>
+<div class="b"><span id="b">XX XXX</span></div>
+<div class="c"><span id="c">XX XXX</span></div>
+<div id="out"></div>
+<script>
+onload = function () {
+var r = [], bad = false, ids = ['a', 'b', 'c'], em = [10, 20, 13];
+for (var i = 0; i < 3; i++) {
+	var e = document.getElementById(ids[i]);
+	r.push(ids[i] + ': ' + e.offsetWidth + 'x' + e.offsetHeight +
+		' want ' + (6 * em[i]) + 'x' + em[i] + ' fs ' +
+		getComputedStyle(e).fontSize);
+	if (e.offsetWidth != 6 * em[i] || e.offsetHeight != em[i])
+		bad = true;
+}
+document.getElementById('out').textContent = r.join(' | ');
+if (bad)
+	document.getElementById('out').style.background = 'red';
+};
+</script>
+</body>
+</html>

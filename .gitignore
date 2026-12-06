@@ -1,0 +1,32 @@
+# Longboard: what stays out of the repository
+
+# build output
+/port/out/
+
+# Microsoft compilers and SDKs: not redistributable (see docs/BUILDING.md)
+/comp/
+
+# local reference trees, release zips and old scratch builds
+/refs/
+/zipfiles/
+/extras/
+
+# one-off script used for the 2026-12-05 reorganisation
+/reorg-moves.ps1
+
+# compiler and editor droppings
+*.pdb
+*.obj
+*.ncb
+*.opt
+*.aps
+*.bak
+*~
+!/thirdparty/libjpeg/makvms.opt
+
+# Longboard: the development log is kept private
+/docs/PORTING_PLAN.md
+
+# Longboard: Python caches
+__pycache__/
+*.pyc

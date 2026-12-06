@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ES module scripts</title>
+<style>
+body { font: 14px sans-serif; }
+.p { padding: 2px 6px; margin: 2px; background: #c33; color: #fff; }
+.p.ok { background: #393; }
+</style>
+<script>
+var order = [];
+function mark(id, ok, text) {
+	var d = document.getElementById(id);
+	d.className = ok ? 'p ok' : 'p';
+	d.textContent = text;
+}
+</script>
+</head>
+<body>
+<p>&lt;script type="module"&gt; and its imports (css3test.com,
+browserscore.dev). Every row should be green.</p>
+<div class="p" id="r1">1 external module with imports: not run</div>
+<div class="p" id="r2">2 shared import evaluated once: not run</div>
+<div class="p" id="r3">3 module scope (top-level var not global): not run</div>
+<div class="p" id="r4">4 inline module importing a file: not run</div>
+<div class="p ok" id="r5">5 nomodule script skipped</div>
+<div class="p" id="r6">6 modules run after classic scripts, in order: not run</div>
+<div class="p" id="r7">7 module with a missing import: waiting</div>
+<div class="p" id="r8">8 currentScript is null in a module: not run</div>
+<div class="p" id="r9">9 missing module file: waiting</div>
+<div class="p" id="r10">10 module that throws: waiting</div>
+<div class="p" id="r11">11 import.meta: not run</div>
+
+<script type="module" src="modules/entry.js"></script>
+<script type="module">
+import { twice } from './modules/sub/util.js';
+import counter from './modules/counter.js';
+order.push('inline');
+mark('r4', twice(21) === 42 && counter.count === 1,
+	'4 inline module: twice(21)=' + twice(21) + ' count=' + counter.count);
+</script>
+<script nomodule>
+mark('r5', false, '5 nomodule script ran');
+</script>
+<script type="module" src="modules/broken.js"
+	onload="mark('r7', false, '7 missing import: load event')"
+	onerror="if (!/ran/.test(document.getElementById('r7').textContent)) mark('r7', true, '7 missing import: error event, not run')"></script>
+<script type="module" src="modules/missing_entry.js"
+	onload="mark('r9', false, '9 missing module: load event')"
+	onerror="mark('r9', true, '9 missing module: error event')"></script>
+<script type="module" src="modules/throws.js"
+	onload="mark('r10', document.getElementById('r10').textContent === '10 ran, threw',
+		'10 throws: ran, then load event')"
+	onerror="mark('r10', false, '10 throws: error event')"></script>
+<script>
+order.push('classic');
+</script>
+<script type="module">
+order.push('last');
+mark('r6', order.join(',') === 'classic,entry,inline,last',
+	'6 order: ' + order.join(','));
+</script>
+</body>
+</html>

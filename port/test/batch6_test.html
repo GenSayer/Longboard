@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><title>batch6</title>
+<script src="sri_ok.js" integrity="sha256-ALiyUvmj+stuJSi0q7VkKQv0asOw5UpGkk/VpmQwYEQ="></script>
+<script src="sri_ok.js" integrity="sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" onerror="window.sriBlocked=1"></script>
+</head><body>
+<iframe id="f1" srcdoc="&lt;p id=x&gt;hello srcdoc&lt;/p&gt;" width="200" height="60"></iframe>
+<iframe id="f2" sandbox srcdoc="&lt;script&gt;console.error('B frame sandboxed ran')&lt;/script&gt;" width="200" height="60"></iframe>
+<iframe id="f3" sandbox="allow-scripts" srcdoc="&lt;script&gt;console.error('B frame allowed ran')&lt;/script&gt;" width="200" height="60"></iframe>
+<div id="anim" style="position:absolute;left:0px;top:200px;width:20px;height:20px;background:red"></div>
+<my-el id="m1" title="a"></my-el>
+<script src="batch6_test.js"></script>
+</body></html>

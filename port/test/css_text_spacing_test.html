@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Text spacing, translucent text, tables beside floats</title>
+<style>
+body { font-family: sans-serif; font-size: 14px; background: #fff; }
+.row { margin: 4px 0; }
+.box { display: inline-block; border: 1px solid black; padding: 2px; margin: 10px; }
+.float { float: right; width: 180px; height: 120px; background: #888; color: white; }
+table.t { border-collapse: collapse; }
+table.t td { border: 1px solid #444; }
+table.t td:nth-of-type(1) { width: 200px; }
+table.t td:nth-of-type(2) { width: 120px; }
+table.t td:nth-of-type(3) { width: 250px; }
+</style>
+</head>
+<body>
+<h3>letter-spacing and word-spacing</h3>
+<div class="row">normal text for comparison</div>
+<div class="row" style="letter-spacing: 5px">letter-spacing 5px</div>
+<div class="row" style="letter-spacing: -1px">letter-spacing -1px</div>
+<div class="row" style="letter-spacing: 0.3em; text-transform: uppercase; font-size: 11px">uppercase heading 0.3em</div>
+<div class="row" style="word-spacing: 20px">word spacing of twenty pixels</div>
+<div class="row" style="width: 200px; border: 1px dashed #999; letter-spacing: 3px">wrapping text with letter spacing should still fit inside the box</div>
+<h3>Translucent text</h3>
+<div class="row" style="color: rgba(0,0,0,1)">rgba(0,0,0,1)</div>
+<div class="row" style="color: rgba(0,0,0,0.6)">rgba(0,0,0,0.6)</div>
+<div class="row" style="color: rgba(0,0,255,0.5)">rgba(0,0,255,0.5)</div>
+<div class="row" style="color: hsla(250,100%,50%,0.5); background: #ff8">hsla on yellow</div>
+<h3>outline-offset</h3>
+<div class="box" style="outline: 1px solid black; border: 0">outline, no offset</div>
+<div class="box" style="outline: 1px solid red; outline-offset: 5px; border: 0">outline-offset 5px</div>
+<table><tr><td><div class="box" style="outline: 1px solid red; outline-offset: 5px; border: 0; margin: 0">in a table cell</div></td></tr></table>
+<table style="border-collapse: collapse; margin: 10px"><tr style="background: #7CFC33"><td style="padding: 2px">row one</td><td>x</td></tr>
+<tr style="background: #7CFC33"><td style="padding: 2px"><div style="outline: black 1px solid; border: 1px solid black; outline-offset: 5px">outline-offset in a green row</div></td><td>CSS 3</td></tr>
+<tr style="background: #7CFC33"><td style="padding: 2px"><div style="border: 1px solid black; transform: scale(1.05)">transform: scale(1.05)</div></td><td>CSS 3</td></tr>
+<tr style="background: #7CFC33"><td style="padding: 2px">row four</td><td>x</td></tr></table>
+<h3>A table beside a float</h3>
+<div style="width: 700px; border: 1px solid #ccc">
+<div class="float">float</div>
+<table class="t"><tr><td>first column 200px</td><td>120px</td><td>250px column</td></tr>
+<tr><td>letter-spacing</td><td>CSS 1</td><td>5px</td></tr></table>
+<p>The table should sit beside the float, its columns narrower.</p>
+</div>
+</body>
+</html>

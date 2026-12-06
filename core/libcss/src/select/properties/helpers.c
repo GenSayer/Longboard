@@ -1,0 +1,825 @@
+/*
+ * This file is part of LibCSS
+ * Licensed under the MIT License,
+ *		  http://www.opensource.org/licenses/mit-license.php
+ * Copyright 2009 John-Mark Bell <jmb@netsurf-browser.org>
+ */
+
+#include <assert.h>
+
+#include "bytecode/bytecode.h"
+#include "bytecode/opcodes.h"
+#include "select/properties/properties.h"
+#include "select/propget.h"
+#include "select/propset.h"
+#include "utils/utils.h"
+
+#include "select/properties/helpers.h"
+#include "select/calc.h"
+#include "stylesheet.h"
+
+/* legacy-Windows port: a calc() of a length property, resolved to px at
+ * cascade time when it uses only units that don't depend on the element
+ * itself (px, absolute units, rem, viewport units).  Upstream drops calc()
+ * here; em, ex, ch, lh and percentages inside calc() still are, as before.
+ * Consumes the CALC bytecode (unit and expression) either way. */
+bool css__calc_static(css_select_state *state, css_style *style,
+		css_fixed *length, uint32_t *unit)
+{
+	uint32_t snum;
+	lwc_string *expr = NULL;
+	const css_code_t *code;
+	const css_code_t *end;
+	css_unit out_unit;
+	css_fixed out;
+
+	advance_bytecode(style, sizeof(uint32_t));
+	snum = *((uint32_t *) style->bytecode);
+	advance_bytecode(style, sizeof(snum));
+
+	if (state->computed == NULL || state->computed->calc == NULL ||
+			state->unit_ctx == NULL ||
+			css__stylesheet_string_get(style->sheet, snum,
+				&expr) != CSS_OK || expr == NULL)
+		return false;
+
+	code = (const css_code_t *)(const void *) lwc_string_data(expr);
+	end = code + lwc_string_length(expr) / sizeof(css_code_t);
+	while (code < end && *code != CALC_FINISH) {
+		if (*code == CALC_PUSH_VALUE) {
+			uint32_t u;
+			if (code + 2 >= end)
+				return false;
+			u = (uint32_t) code[2];
+			if (!(u == UNIT_PX || u == UNIT_IN || u == UNIT_CM ||
+					u == UNIT_MM || u == UNIT_PT ||
+					u == UNIT_PC || u == UNIT_Q ||
+					u == UNIT_REM || u == UNIT_VW ||
+					u == UNIT_VH || u == UNIT_VI ||
+					u == UNIT_VB || u == UNIT_VMIN ||
+					u == UNIT_VMAX))
+				return false;
+			code += 3;
+		} else if (*code == CALC_PUSH_NUMBER) {
+			code += 2;
+		} else {
+			code++;
+		}
+	}
+
+	if (css_calculator_calculate(state->computed->calc, state->unit_ctx,
+			-1, expr, state->computed, &out_unit, &out) != CSS_OK ||
+			out_unit != CSS_UNIT_PX)
+		return false;
+
+	*length = out;
+	*unit = UNIT_PX;
+	return true;
+}
+
+/******************************************************************************
+ * Utilities below here							      *
+ ******************************************************************************/
+css_error css__cascade_bg_border_color(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_color))
+{
+	uint16_t value = CSS_BACKGROUND_COLOR_INHERIT;
+	css_color color = 0;
+
+	assert(CSS_BACKGROUND_COLOR_INHERIT ==
+	       (enum css_background_color_e)CSS_BORDER_COLOR_INHERIT);
+	assert(CSS_BACKGROUND_COLOR_COLOR ==
+	       (enum css_background_color_e)CSS_BORDER_COLOR_COLOR);
+	assert(CSS_BACKGROUND_COLOR_CURRENT_COLOR ==
+	       (enum css_background_color_e)CSS_BORDER_COLOR_CURRENT_COLOR);
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BACKGROUND_COLOR_TRANSPARENT:
+			value = CSS_BACKGROUND_COLOR_COLOR;
+			break;
+		case BACKGROUND_COLOR_CURRENT_COLOR:
+			value = CSS_BACKGROUND_COLOR_CURRENT_COLOR;
+			break;
+		case BACKGROUND_COLOR_SET:
+			value = CSS_BACKGROUND_COLOR_COLOR;
+			color = *((css_color *) style->bytecode);
+			advance_bytecode(style, sizeof(color));
+			break;
+		}
+	}
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, color);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_uri_none(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t,
+				lwc_string *))
+{
+	uint16_t value = CSS_BACKGROUND_IMAGE_INHERIT;
+	lwc_string *uri = NULL;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BACKGROUND_IMAGE_NONE:
+			value = CSS_BACKGROUND_IMAGE_NONE;
+			break;
+		case BACKGROUND_IMAGE_URI:
+			value = CSS_BACKGROUND_IMAGE_IMAGE;
+			css__stylesheet_string_get(style->sheet, *((css_code_t *) style->bytecode), &uri);
+			advance_bytecode(style, sizeof(css_code_t));
+			break;
+		}
+	}
+
+	/** \todo lose fun != NULL once all properties have set routines */
+	if (fun != NULL && css__outranks_existing(getOpcode(opv),
+			isImportant(opv), state, getFlagValue(opv))) {
+		return fun(state->computed, value, uri);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_border_style(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t))
+{
+	uint16_t value = CSS_BORDER_STYLE_INHERIT;
+
+	UNUSED(style);
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BORDER_STYLE_NONE:
+			value = CSS_BORDER_STYLE_NONE;
+			break;
+		case BORDER_STYLE_HIDDEN:
+			value = CSS_BORDER_STYLE_HIDDEN;
+			break;
+		case BORDER_STYLE_DOTTED:
+			value = CSS_BORDER_STYLE_DOTTED;
+			break;
+		case BORDER_STYLE_DASHED:
+			value = CSS_BORDER_STYLE_DASHED;
+			break;
+		case BORDER_STYLE_SOLID:
+			value = CSS_BORDER_STYLE_SOLID;
+			break;
+		case BORDER_STYLE_DOUBLE:
+			value = CSS_BORDER_STYLE_DOUBLE;
+			break;
+		case BORDER_STYLE_GROOVE:
+			value = CSS_BORDER_STYLE_GROOVE;
+			break;
+		case BORDER_STYLE_RIDGE:
+			value = CSS_BORDER_STYLE_RIDGE;
+			break;
+		case BORDER_STYLE_INSET:
+			value = CSS_BORDER_STYLE_INSET;
+			break;
+		case BORDER_STYLE_OUTSET:
+			value = CSS_BORDER_STYLE_OUTSET;
+			break;
+		}
+	}
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_border_width(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed,
+				css_unit))
+{
+	uint16_t value = CSS_BORDER_WIDTH_INHERIT;
+	css_fixed length = 0;
+	uint32_t unit = UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BORDER_WIDTH_SET:
+			value = CSS_BORDER_WIDTH_WIDTH;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			unit = *((uint32_t *) style->bytecode);
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case BORDER_WIDTH_THIN:
+			value = CSS_BORDER_WIDTH_THIN;
+			break;
+		case BORDER_WIDTH_MEDIUM:
+			value = CSS_BORDER_WIDTH_MEDIUM;
+			break;
+		case BORDER_WIDTH_THICK:
+			value = CSS_BORDER_WIDTH_THICK;
+			break;
+		case BORDER_WIDTH_CALC:
+			if (!css__calc_static(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_BORDER_WIDTH_WIDTH;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	unit = css__to_css_unit(unit);
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_length_auto(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed,
+				css_unit))
+{
+	uint16_t value = CSS_BOTTOM_INHERIT;
+	css_fixed length = 0;
+	uint32_t unit = UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BOTTOM_SET:
+			value = CSS_BOTTOM_SET;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			unit = *((uint32_t *) style->bytecode);
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case BOTTOM_AUTO:
+			value = CSS_BOTTOM_AUTO;
+			break;
+		case BOTTOM_CALC:
+			if (!css__calc_static(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_BOTTOM_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	unit = css__to_css_unit(unit);
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+/**
+ * A calc() value for a property that can hold one: worked out now when
+ * it needs nothing from layout (lengths only), else kept as the
+ * expression, unit CSS_UNIT_CALC, to be resolved against the size its
+ * percentages refer to (css_computed_calc_px).
+ */
+bool css__calc_keep(css_select_state *state, css_style *style,
+		css_fixed_or_calc *length, uint32_t *unit)
+{
+	css_code_t *save = style->bytecode;
+	uint32_t used = style->used;
+	css_fixed f = 0;
+	uint32_t u = UNIT_PX;
+	uint32_t snum;
+
+	if (css__calc_static(state, style, &f, &u)) {
+		length->value = f;
+		*unit = css__to_css_unit(u);
+		return true;
+	}
+	style->bytecode = save;
+	style->used = used;
+	advance_bytecode(style, sizeof(uint32_t));	/* the unit */
+	snum = *((uint32_t *) style->bytecode);
+	advance_bytecode(style, sizeof(snum));
+	if (css__stylesheet_string_get(style->sheet, snum, &length->calc) !=
+			CSS_OK || length->calc == NULL)
+		return false;
+	*unit = CSS_UNIT_CALC;
+	return true;
+}
+
+css_error css__cascade_length_auto_calc(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed_or_calc,
+				css_unit))
+{
+	uint16_t value = CSS_BOTTOM_INHERIT;
+	css_fixed_or_calc length = { 0 };
+	uint32_t unit = CSS_UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BOTTOM_SET:
+			value = CSS_BOTTOM_SET;
+			length.value = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length.value));
+			unit = css__to_css_unit(*((uint32_t *) style->bytecode));
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case BOTTOM_AUTO:
+			value = CSS_BOTTOM_AUTO;
+			break;
+		case BOTTOM_CALC:
+			if (!css__calc_keep(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_BOTTOM_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_length_normal(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed,
+				css_unit))
+{
+	uint16_t value = CSS_LETTER_SPACING_INHERIT;
+	css_fixed length = 0;
+	uint32_t unit = UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case LETTER_SPACING_SET:
+			value = CSS_LETTER_SPACING_SET;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			unit = *((uint32_t *) style->bytecode);
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case LETTER_SPACING_NORMAL:
+			value = CSS_LETTER_SPACING_NORMAL;
+			break;
+		case LETTER_SPACING_CALC:
+			if (!css__calc_static(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_LETTER_SPACING_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	unit = css__to_css_unit(unit);
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_gap(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed,
+				css_unit))
+{
+	uint16_t value = CSS_COLUMN_GAP_INHERIT;
+	css_fixed length = 0;
+	uint32_t unit = UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case COLUMN_GAP_SET:
+			value = CSS_COLUMN_GAP_SET;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			unit = *((uint32_t *) style->bytecode);
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case COLUMN_GAP_NORMAL:
+			value = CSS_COLUMN_GAP_NORMAL;
+			break;
+		case COLUMN_GAP_THIN:
+			value = CSS_COLUMN_GAP_THIN;
+			break;
+		case COLUMN_GAP_MEDIUM:
+			value = CSS_COLUMN_GAP_MEDIUM;
+			break;
+		case COLUMN_GAP_THICK:
+			value = CSS_COLUMN_GAP_THICK;
+			break;
+		case COLUMN_GAP_CALC:
+			if (!css__calc_static(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_COLUMN_GAP_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	unit = css__to_css_unit(unit);
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_length_none(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed,
+				css_unit))
+{
+	uint16_t value = CSS_MAX_HEIGHT_INHERIT;
+	css_fixed length = 0;
+	uint32_t unit = UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case MAX_HEIGHT_SET:
+			value = CSS_MAX_HEIGHT_SET;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			unit = *((uint32_t *) style->bytecode);
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case MAX_HEIGHT_NONE:
+			value = CSS_MAX_HEIGHT_NONE;
+			break;
+		case MAX_HEIGHT_CALC:
+			if (!css__calc_static(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_MAX_HEIGHT_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	unit = css__to_css_unit(unit);
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_length(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed,
+				css_unit))
+{
+	uint16_t value = CSS_MIN_HEIGHT_INHERIT;
+	css_fixed length = 0;
+	uint32_t unit = UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case MIN_HEIGHT_SET:
+			value = CSS_MIN_HEIGHT_SET;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			unit = *((uint32_t *) style->bytecode);
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case MIN_HEIGHT_CALC:
+			if (!css__calc_static(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_MIN_HEIGHT_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	unit = css__to_css_unit(unit);
+
+	/** \todo lose fun != NULL once all properties have set routines */
+	if (fun != NULL && css__outranks_existing(getOpcode(opv),
+			isImportant(opv), state, getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_length_none_calc(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t,
+				css_fixed_or_calc, css_unit))
+{
+	uint16_t value = CSS_MAX_HEIGHT_INHERIT;
+	css_fixed_or_calc length = { 0 };
+	uint32_t unit = CSS_UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case MAX_HEIGHT_SET:
+			value = CSS_MAX_HEIGHT_SET;
+			length.value = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length.value));
+			unit = css__to_css_unit(*((uint32_t *) style->bytecode));
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case MAX_HEIGHT_NONE:
+			value = CSS_MAX_HEIGHT_NONE;
+			break;
+		case MAX_HEIGHT_CALC:
+			if (!css__calc_keep(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_MAX_HEIGHT_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_length_calc(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t,
+				css_fixed_or_calc, css_unit))
+{
+	uint16_t value = CSS_MIN_HEIGHT_INHERIT;
+	css_fixed_or_calc length = { 0 };
+	uint32_t unit = CSS_UNIT_PX;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case MIN_HEIGHT_SET:
+			value = CSS_MIN_HEIGHT_SET;
+			length.value = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length.value));
+			unit = css__to_css_unit(*((uint32_t *) style->bytecode));
+			advance_bytecode(style, sizeof(unit));
+			break;
+		case MIN_HEIGHT_CALC:
+			if (!css__calc_keep(state, style, &length, &unit))
+				return CSS_OK;
+			value = CSS_MIN_HEIGHT_SET;
+			break;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		return fun(state->computed, value, length, unit);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_number(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t, css_fixed))
+{
+	uint16_t value = 0;
+	css_fixed length = 0;
+
+	/** \todo values */
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case ORPHANS_SET:
+			value = 0;
+			length = *((css_fixed *) style->bytecode);
+			advance_bytecode(style, sizeof(length));
+			break;
+		case ORPHANS_CALC:
+			advance_bytecode(style, sizeof(unit));
+			advance_bytecode(style, sizeof(unit)); /* TODO */
+			return CSS_OK;
+		default:
+			assert(0 && "Invalid value");
+			break;
+		}
+	}
+
+	/** \todo lose fun != NULL once all properties have set routines */
+	if (fun != NULL && css__outranks_existing(getOpcode(opv),
+			isImportant(opv), state, getFlagValue(opv))) {
+		return fun(state->computed, value, length);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_page_break_after_before_inside(uint32_t opv,
+		css_style *style, css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t))
+{
+	uint16_t value = CSS_PAGE_BREAK_AFTER_INHERIT;
+
+	UNUSED(style);
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case PAGE_BREAK_AFTER_AUTO:
+			value = CSS_PAGE_BREAK_AFTER_AUTO;
+			break;
+		case PAGE_BREAK_AFTER_ALWAYS:
+			value = CSS_PAGE_BREAK_AFTER_ALWAYS;
+			break;
+		case PAGE_BREAK_AFTER_AVOID:
+			value = CSS_PAGE_BREAK_AFTER_AVOID;
+			break;
+		case PAGE_BREAK_AFTER_LEFT:
+			value = CSS_PAGE_BREAK_AFTER_LEFT;
+			break;
+		case PAGE_BREAK_AFTER_RIGHT:
+			value = CSS_PAGE_BREAK_AFTER_RIGHT;
+			break;
+		}
+	}
+
+	/** \todo lose fun != NULL */
+	if (fun != NULL && css__outranks_existing(getOpcode(opv),
+			isImportant(opv), state, getFlagValue(opv))) {
+		return fun(state->computed, value);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_break_after_before_inside(uint32_t opv,
+		css_style *style, css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t))
+{
+	uint16_t value = CSS_BREAK_AFTER_AUTO;
+
+	UNUSED(style);
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case BREAK_AFTER_AUTO:
+			value = CSS_BREAK_AFTER_AUTO;
+			break;
+		case BREAK_AFTER_ALWAYS:
+			value = CSS_BREAK_AFTER_ALWAYS;
+			break;
+		case BREAK_AFTER_AVOID:
+			value = CSS_BREAK_AFTER_AVOID;
+			break;
+		case BREAK_AFTER_LEFT:
+			value = CSS_BREAK_AFTER_LEFT;
+			break;
+		case BREAK_AFTER_RIGHT:
+			value = CSS_BREAK_AFTER_RIGHT;
+			break;
+		case BREAK_AFTER_PAGE:
+			value = CSS_BREAK_AFTER_PAGE;
+			break;
+		case BREAK_AFTER_COLUMN:
+			value = CSS_BREAK_AFTER_COLUMN;
+			break;
+		case BREAK_AFTER_AVOID_PAGE:
+			value = CSS_BREAK_AFTER_AVOID_PAGE;
+			break;
+		case BREAK_AFTER_AVOID_COLUMN:
+			value = CSS_BREAK_AFTER_AVOID_COLUMN;
+			break;
+		}
+	}
+
+	/** \todo lose fun != NULL */
+	if (fun != NULL && css__outranks_existing(getOpcode(opv),
+			isImportant(opv), state, getFlagValue(opv))) {
+		return fun(state->computed, value);
+	}
+
+	return CSS_OK;
+}
+
+css_error css__cascade_counter_increment_reset(uint32_t opv, css_style *style,
+		css_select_state *state,
+		css_error (*fun)(css_computed_style *, uint8_t,
+				css_computed_counter *))
+{
+	uint16_t value = CSS_COUNTER_INCREMENT_INHERIT;
+	css_computed_counter *counters = NULL;
+	uint32_t n_counters = 0;
+
+	if (hasFlagValue(opv) == false) {
+		switch (getValue(opv)) {
+		case COUNTER_INCREMENT_NAMED:
+		{
+			uint32_t v = getValue(opv);
+
+			value = CSS_COUNTER_INCREMENT_NAMED;
+
+			while (v != COUNTER_INCREMENT_NONE) {
+				css_computed_counter *temp;
+				lwc_string *name;
+				css_fixed val = 0;
+
+				css__stylesheet_string_get(style->sheet, *((css_code_t *) style->bytecode), &name);
+				advance_bytecode(style, sizeof(css_code_t));
+
+				val = *((css_fixed *) style->bytecode);
+				advance_bytecode(style, sizeof(css_code_t));
+
+				temp = realloc(counters,
+						(n_counters + 1) *
+						sizeof(css_computed_counter));
+				if (temp == NULL) {
+					if (counters != NULL) {
+						free(counters);
+					}
+					return CSS_NOMEM;
+				}
+
+				counters = temp;
+
+				counters[n_counters].name = name;
+				counters[n_counters].value = val;
+
+				n_counters++;
+
+				v = *((uint32_t *) style->bytecode);
+				advance_bytecode(style, sizeof(css_code_t));
+			}
+		}
+			break;
+		case COUNTER_INCREMENT_NONE:
+			value = CSS_COUNTER_INCREMENT_NONE;
+			break;
+		}
+	}
+
+	/* If we have some counters, terminate the array with a blank entry */
+	if (n_counters > 0) {
+		css_computed_counter *temp;
+
+		temp = realloc(counters, (n_counters + 1) *
+				sizeof(css_computed_counter));
+		if (temp == NULL) {
+			free(counters);
+			return CSS_NOMEM;
+		}
+
+		counters = temp;
+
+		counters[n_counters].name = NULL;
+		counters[n_counters].value = 0;
+	}
+
+	if (css__outranks_existing(getOpcode(opv), isImportant(opv), state,
+			getFlagValue(opv))) {
+		css_error error;
+
+		error = fun(state->computed, value, counters);
+		if (error != CSS_OK && n_counters > 0)
+			free(counters);
+
+		return error;
+	} else if (n_counters > 0) {
+		free(counters);
+	}
+
+	return CSS_OK;
+}
+

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Blocks that avoid floats, in padded containers</title>
+<style>
+body { font-family: sans-serif; font-size: 14px; }
+.wrap { width: 500px; padding: 10px 40px; background: #eee; margin: 10px 0; }
+.l { float: left; width: 80px; height: 60px; background: #c66; }
+.r { float: right; width: 80px; height: 60px; background: #66c; }
+.bfc { overflow: hidden; background: #9c9; }
+table { background: #fc9; }
+</style>
+</head>
+<body>
+<p>Each green box or orange table should sit between the floats, filling the
+rest of the grey box's content area (not under the floats, not past them).</p>
+<div class="wrap"><div class="l"></div><div class="bfc">overflow: hidden beside a left float, in a box with 40px side padding</div></div>
+<div class="wrap"><div class="r"></div><div class="bfc">overflow: hidden beside a right float</div></div>
+<div class="wrap"><div class="l"></div><div class="r"></div><div class="bfc">between a left and a right float</div></div>
+<div class="wrap"><div class="l"></div><table><tr><td>an auto-width table beside a left float, with a long cell of text that has to wrap</td></tr></table></div>
+<div class="wrap" style="padding: 10px 0"><div class="l"></div><div class="bfc">no padding: overflow hidden beside a left float</div></div>
+</body>
+</html>

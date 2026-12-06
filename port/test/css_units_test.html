@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSS units</title>
+<style>
+body { font: 16px Arial, sans-serif; }
+.row { position: relative; height: 22px; margin: 6px 0; }
+.ref, .t { position: absolute; left: 160px; top: 0; height: 20px; }
+.ref { background: red; height: 20px; }
+.t { background: green; top: 0; }
+.l { position: absolute; left: 0; }
+.mono { font-family: "Courier New", monospace; }
+</style>
+</head>
+<body>
+<p>Each green bar should cover its red bar exactly (no red visible).</p>
+<div class="row"><span class="l">72pt = 96px</span><div class="ref" style="width:96px"></div><div class="t" style="width:72pt"></div></div>
+<div class="row"><span class="l">25.4mm = 96px</span><div class="ref" style="width:96px"></div><div class="t" style="width:25.4mm"></div></div>
+<div class="row"><span class="l">2.54cm = 96px</span><div class="ref" style="width:96px"></div><div class="t" style="width:2.54cm"></div></div>
+<div class="row"><span class="l">6pc = 96px</span><div class="ref" style="width:96px"></div><div class="t" style="width:6pc"></div></div>
+<div class="row"><span class="l">1in = 96px</span><div class="ref" style="width:96px"></div><div class="t" style="width:1in"></div></div>
+<div class="row"><span class="l">7.5em @15px</span><div class="ref" style="width:112px"></div><div class="t" style="width:7.5em; font-size:15px"></div></div>
+<div class="row"><span class="l">border medium</span><div class="ref" style="width:100px"></div><div class="t" style="width:94px; background:#fff; border:medium solid green; height:14px"></div></div>
+<div class="row"><span class="l">border thick</span><div class="ref" style="width:100px"></div><div class="t" style="width:90px; background:#fff; border:thick solid green; height:10px"></div></div>
+<div class="row mono"><span class="l">10ch = 10 zeros</span><div class="ref" style="width:auto; background:none; color:red">0000000000</div><div class="t" id="ch" style="width:10ch; color:green; overflow:hidden; white-space:nowrap">0000000000</div></div>
+<p id="out"></p>
+<script>
+var z = document.createElement('span');
+z.className = 'mono';
+z.textContent = '0000000000';
+document.body.appendChild(z);
+document.getElementById('out').textContent = '10ch box ' +
+	document.getElementById('ch').offsetWidth + 'px, ten zeros ' + z.offsetWidth + 'px';
+</script>
+</body>
+</html>

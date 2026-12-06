@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><title>Grid and absolute images</title>
+<style>
+body { font: 14px sans-serif; margin: 16px; }
+.g { display: grid; gap: 8px; width: 640px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'a b' 'c d'; }
+.g > div { border: 1px solid #999; }
+.ph { display: block; position: relative; padding-bottom: 56.25%; background: #eee; }
+.img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.ia { grid-area: a; } .ib { grid-area: b; } .ic { grid-area: c; } .id { grid-area: d; }
+</style></head>
+<body>
+<p>Each card: its picture above its own caption, in its own cell.</p>
+<div class="g">
+<div class="ia"><span class="ph"><img class="img" src="fit_test.png" alt=""></span><p>A</p></div>
+<div class="ib"><span class="ph"><img class="img" src="fit_test.png" alt=""></span><p>B</p></div>
+<div class="ic"><span class="ph"><img class="img" src="fit_test.png" alt=""></span><p>C</p></div>
+<div class="id"><p>D has no picture</p></div>
+</div>
+</body></html>

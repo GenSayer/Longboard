@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head><title>h5 probe</title></head>
+<body>
+<pre id="out"></pre>
+<script>
+var o = document.getElementById('out');
+function p(n, f) {
+	var r;
+	try { r = f(); } catch (e) { r = 'THROW ' + e; }
+	console.error('H5P ' + n + ': ' + r);
+}
+setTimeout(run, 500);
+function run() {
+p("compat", function () { return document.compatMode; });
+p('section', function () {
+	var e = document.createElement('section');
+	document.body.appendChild(e);
+	var s = document.defaultView.getComputedStyle(e, '');
+	var r = 'cs=' + s.getPropertyValue('display') + ' style=[' + e.style.display + '] unk=' + (e instanceof HTMLUnknownElement);
+	document.body.removeChild(e);
+	return r;
+});
+p('closes', function () {
+	var d = document.createElement('div');
+	d.innerHTML = '<p><section></section>';
+	return d.childNodes.length + ' ' + d.innerHTML;
+});
+p('closes2', function () {
+	var d = document.createElement('div');
+	d.innerHTML = '<p><div></div><p>a<p>b';
+	return d.childNodes.length + ' ' + d.innerHTML;
+});
+p('mark', function () {
+	var e = document.createElement('mark');
+	document.body.appendChild(e);
+	var s = document.defaultView.getComputedStyle(e, '');
+	var r = s.getPropertyValue('background-color');
+	document.body.removeChild(e);
+	return r;
+});
+p('details', function () {
+	var e = document.createElement('details');
+	e.innerHTML = '<summary>a</summary>b<br>c<br>d';
+	document.body.appendChild(e);
+	var h = e.offsetHeight;
+	e.open = true;
+	var r = h + ' -> ' + e.offsetHeight;
+	document.body.removeChild(e);
+	return r;
+});
+p('tokenizer', function () {
+	var e = document.createElement('div');
+	e.innerHTML = '<div>&#x1234;</div><![CDATA[x]]><title><' + '!--</title>';
+	return e.childNodes.length + ' ' + e.innerHTML;
+});
+p('ns', function () {
+	var e = document.createElement('div');
+	e.innerHTML = '<svg></svg><math></math><b></b>';
+	return e.firstChild.namespaceURI + ' ' + e.childNodes[1].namespaceURI + ' ' + e.lastChild.namespaceURI;
+});
+p('control', function () {
+	var f = document.createElement('input');
+	f.id = 'a';
+	document.body.appendChild(f);
+	var l = document.createElement('label');
+	l.setAttribute('for', 'a');
+	document.body.appendChild(l);
+	var r = (l.control == f) + ' ' + l.control + ' ' + (document.getElementById('a') == f) + ' lab=' + f.labels.length + ' desc=' + !!Object.getOwnPropertyDescriptor(Object.getPrototypeOf(l), 'control');
+	document.body.removeChild(f);
+	document.body.removeChild(l);
+	return r;
+});
+p('form', function () {
+	var e = document.createElement('div');
+	document.body.appendChild(e);
+	e.innerHTML = '<form id="form"></form><input form="form">';
+	var r = e.lastChild.nodeName + ' ' + e.lastChild.form + ' ' + (e.lastChild.form == e.firstChild);
+	document.body.removeChild(e);
+	return r;
+});
+p('fieldset', function () { return document.createElement('fieldset') instanceof HTMLFieldSetElement; });
+p('emailval', function () {
+	var e = document.createElement('input');
+	e.setAttribute('type', 'email');
+	e.value = 'foo';
+	return e.value + ' ' + e.validity.valid + ' ' + e.validity.typeMismatch;
+});
+p('oninvalid', function () { var d = document.createElement('div'); return 'oninvalid' in d; });
+p('blob', function () { return typeof Blob + ' ' + typeof FileReader + ' ' + (typeof URL) + ' ' + (FileReader && FileReader.prototype.readAsText); });
+p('srcset', function () { return 'srcset' in document.createElement('img'); });
+console.error("H5P done"); }
+</script>
+</body>
+</html>

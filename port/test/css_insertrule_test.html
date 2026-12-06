@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSSOM insertRule reaches rendering</title>
+<style>
+.t { background: red; color: white; margin: 4px; padding: 4px; width: 300px; }
+</style>
+<style id="ssr" data-emotion="css one">.s1 { background: green; }</style>
+</head>
+<body>
+<p>Every box should be green, none red.</p>
+<div class="t a">insertRule into a new style element</div>
+<div class="t b">insertRule, several in a row</div>
+<div class="t c">insertRule inside @media</div>
+<div class="t s1">server style element moved into head</div>
+<div class="t d">appendChild of text into a new style</div>
+<style id="ssr2" data-emotion="css two">.s2 { background: green; }</style>
+<div class="t s2">style element in body, moved to head, attribute set</div>
+<script>
+/* as Emotion's speedy sheet does */
+var tag = document.createElement('style');
+tag.setAttribute('data-emotion', 'css');
+tag.appendChild(document.createTextNode(''));
+document.head.appendChild(tag);
+var sh = tag.sheet;
+sh.insertRule('.a { background: green; }', sh.cssRules.length);
+sh.insertRule('.b { color: white; }', sh.cssRules.length);
+sh.insertRule('.b { background: green; }', sh.cssRules.length);
+sh.insertRule('@media screen { .c { background: green; } }',
+	sh.cssRules.length);
+/* SSR hydration: move the server styles into head */
+document.head.appendChild(document.getElementById('ssr'));
+/* as Emotion's cache does with server styles in the body */
+var s2 = document.getElementById('ssr2');
+document.head.appendChild(s2);
+s2.setAttribute('data-s', '');
+/* non-speedy (development) mode */
+var t2 = document.createElement('style');
+t2.appendChild(document.createTextNode('.d { background: green; }'));
+document.head.appendChild(t2);
+</script>
+</body>
+</html>

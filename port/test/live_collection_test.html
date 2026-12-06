@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><title>Live HTMLCollection</title>
+<script>
+// taken before the parser has made the <p>s below
+var early = document.getElementsByTagName('p');
+var earlyLen = early.length;
+</script>
+</head><body>
+<p id="out">running</p>
+<p class="x y" id="p1" name="nm">one</p>
+<p class="x">two</p>
+<div id="box"><span>a</span><span class="x">b</span></div>
+<script>
+var res = [], ok = 0, n = 0;
+function eq(what, got, want) {
+	n++;
+	if (got === want) ok++;
+	else res.push(what + ': got ' + String(got) + ' want ' + String(want));
+}
+eq('early length was 0', earlyLen, 0);
+eq('early is live', early.length, 3);
+var c = document.getElementsByClassName('x');
+eq('class x', c.length, 3);
+eq('same object', document.getElementsByClassName('x'), c);
+eq('instanceof', c instanceof HTMLCollection, true);
+eq('index', c[0], document.getElementById('p1'));
+eq('item', c.item(1), c[1]);
+eq('item out of range', c.item(9), null);
+eq('named id', c.p1, document.getElementById('p1'));
+eq('namedItem name', c.namedItem('nm'), document.getElementById('p1'));
+eq('in', '0' in c, true);
+eq('not in', '7' in c, false);
+var q = document.createElement('p');
+q.className = 'x';
+document.body.appendChild(q);
+eq('after append', c.length, 4);
+q.className = 'z';
+eq('after class change', c.length, 3);
+document.body.removeChild(q);
+var box = document.getElementById('box'), kids = box.children;
+eq('children', kids.length, 2);
+box.appendChild(document.createElement('b'));
+eq('children live', kids.length, 3);
+eq('children same', box.children, kids);
+var spans = box.getElementsByTagName('span');
+eq('element scoped', spans.length, 2);
+eq('star', box.getElementsByTagName('*').length, 3);
+eq('empty name', document.getElementsByTagName('').length, 0);
+eq('keys', Object.keys(spans).join(), '0,1');
+eq('no forEach', typeof c.forEach, 'undefined');
+eq('iterate', Array.from(spans).length, 2);
+var cnt = 0; for (var e of c) cnt++;
+eq('for of', cnt, 3);
+eq('ns', document.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'span').length, 2);
+// removing while looping, the classic live-collection pattern
+var rm = document.getElementsByClassName('x');
+while (rm.length) rm[0].className = '';
+eq('loop drains', rm.length, 0);
+document.getElementById('out').textContent = ok + '/' + n + (res.length ? ' FAIL ' + res.join('; ') : ' PASS');
+document.getElementById('out').style.color = res.length ? 'red' : 'green';
+if (res.length) throw new Error('live_collection_test: ' + res.join('; '));
+</script>
+</body></html>

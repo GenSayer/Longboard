@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Modern CSS test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+.t { background: #f99; margin: 3px 0; width: 400px; padding: 2px; }
+
+/* @supports: green when it chooses right */
+@supports (display: grid) { #s1 { background: #9f9; } }
+@supports (display: frobnicate) { #s2 { background: #f99 !important; } }
+#s2 { background: #9f9; }
+@supports not (display: frobnicate) { #s3 { background: #9f9; } }
+@supports (display: flex) and (color: red) { #s4 { background: #9f9; } }
+@supports (foo: bar) or (gap: 1px) { #s5 { background: #9f9; } }
+@supports selector(:first-child) { #s6 { background: #9f9; } }
+@supports (--x: 1) { #s7 { background: #9f9; } }
+
+/* @layer: contents apply */
+@layer base { #l1 { background: #9f9; } }
+@layer a, b;
+
+/* logical properties: each box is green, 200px wide, 20px from the left */
+.lg { background: #9f9; width: auto; }
+#g1 { margin-inline: 20px auto; inline-size: 200px; }
+#g2 { margin-inline-start: 20px; inline-size: 200px; }
+#g3 { padding-inline: 20px 0; inline-size: 180px; }
+#g4 { margin-block: 10px; margin-inline-start: 20px; max-inline-size: 200px; }
+.pos { position: relative; height: 30px; background: #eee; width: 400px; }
+#g5 { position: absolute; inset: 5px auto auto 20px; inline-size: 200px; block-size: 20px; background: #9f9; }
+#g6 { position: absolute; inset-inline-start: 20px; inset-block-start: 5px; inline-size: 200px; block-size: 20px; background: #9f9; }
+
+/* colours: all three swatches in a row should look alike */
+.sw { display: inline-block; width: 60px; height: 20px; margin-right: 4px; }
+#c1 { background: rgb(255 128 0); } #c2 { background: oklch(0.7310 0.1902 50.03); } #c3 { background: lab(66.96 43.27 74.69); }
+#c4 { background: rgb(0 128 255); } #c5 { background: oklch(0.6268 0.1847 254.4); } #c6 { background: lch(53.53 73.07 276.8); }
+#c7 { background: rgb(0 160 80 / 50%); } #c8 { background: oklab(0.6070 -0.1365 0.0605 / 0.5); }
+#c9 { background: oklab(0.6070 -0.1365 0.0605); } #c10 { background: oklab(0.6070 0.1365 0.0605); } #c11 { background: oklab(60.7% -34% 15%); }
+
+/* container units fall back to the viewport */
+#c12 { background: rgba(0,160,80,0.5); } #c13 { background: oklch(0.6268 0.1847 254.4 / 50%); } #c14 { background: #00a05080; }
+#u1 { width: 30cqw; background: #9f9; }
+</style>
+</head>
+<body>
+<div class="t" id="s1">1 @supports (display: grid)</div>
+<div class="t" id="s2">2 @supports of an unknown value is false</div>
+<div class="t" id="s3">3 @supports not</div>
+<div class="t" id="s4">4 @supports and</div>
+<div class="t" id="s5">5 @supports or</div>
+<div class="t" id="s6">6 @supports selector()</div>
+<div class="t" id="s7">7 @supports custom property</div>
+<div class="t" id="l1">8 @layer block</div>
+<div class="lg" id="g1">9 margin-inline, inline-size</div>
+<div class="lg" id="g2">10 margin-inline-start</div>
+<div class="lg" id="g3">11 padding-inline</div>
+<div class="lg" id="g4">12 margin-block, max-inline-size</div>
+<div class="pos"><div id="g5">13 inset</div></div>
+<div class="pos"><div id="g6">14 inset-inline-start</div></div>
+<p>15 orange: <span class="sw" id="c1"></span><span class="sw" id="c2"></span><span class="sw" id="c3"></span></p>
+<p>16 blue: <span class="sw" id="c4"></span><span class="sw" id="c5"></span><span class="sw" id="c6"></span></p>
+<p>17 half green: <span class="sw" id="c7"></span><span class="sw" id="c8"></span></p>
+<p>17b oklab green, then red-ish, then green: <span class="sw" id="c9"></span><span class="sw" id="c10"></span><span class="sw" id="c11"></span></p>
+<p>17c rgba commas, oklch alpha, hex alpha: <span class="sw" id="c12"></span><span class="sw" id="c13"></span><span class="sw" id="c14"></span></p>
+<div id="u1">18 30cqw wide (30% of the window)</div>
+</body>
+</html>

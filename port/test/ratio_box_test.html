@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><title>Ratio box test</title>
+<style>
+body { font: 15px sans-serif; margin: 16px; }
+.card { width: 300px; border: 1px solid #999; margin-bottom: 10px; }
+.inner { position: relative; overflow: hidden; }
+.wrap { overflow: hidden; transform: translateZ(0) scale(1); }
+.ph { display: block; position: relative; background: #F8F8F8; padding-bottom: 56.25%; }
+.img { display: block; width: 100%; position: absolute; overflow: hidden; top: 0; right: 0; bottom: 0; left: 0; object-fit: cover; height: 100%; }
+</style></head>
+<body>
+<p>Each card: a 300x169 picture, then its headline below it, not over it.</p>
+<div class="card" style="display:flex;flex-direction:column"><div style="flex:none"><div class="inner"><span class="ph"><img class="img" src="fit_test.png" alt=""></span></div></div><p style="flex:none">0 in a flex column (BBC's cards)</p></div>
+<div class="card" style="display:flex;flex-direction:column"><div style="flex:none;opacity:1"><div class="inner"><div class="wrap"><span class="ph"><picture><img class="img" src="fit_test.png" alt=""></picture></span></div></div></div><div style="order:2;flex:1 0 auto;padding:8px 0"><p>0b BBC's full card: picture block then text with order 2</p></div></div>
+<div class="card"><div class="inner"><div class="wrap"><span class="ph"><picture><img class="img" src="fit_test.png" alt=""></picture></span></div></div><p>1 BBC structure (transform on the wrapper)</p></div>
+<div class="card"><div class="inner"><span class="ph"><picture><img class="img" src="fit_test.png" alt=""></picture></span></div><p>2 no transform</p></div>
+<div class="card"><span class="ph"><img class="img" src="fit_test.png" alt=""></span><p>3 no picture element</p></div>
+</body></html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Ports, attributes, text tracks</title></head>
+<body>
+<div id="d" onfocusin="x" data-a="1"></div>
+<video id="v"></video>
+<iframe id="f" src="ports_frame.html"></iframe>
+<pre id="o">running</pre>
+<script>
+var out = [], ok = true, left = 4;
+function chk(name, got, want) {
+	var pass = got === want;
+	if (!pass) ok = false;
+	out.push((pass ? 'ok   ' : 'FAIL ') + name + ' = ' + JSON.stringify(got) +
+		(pass ? '' : ' (want ' + JSON.stringify(want) + ')'));
+}
+function done() {
+	if (--left > 0) return;
+	document.getElementById('o').textContent = out.join('\n') + '\n' +
+		(ok ? 'PASS ports tracks' : 'FAIL ports tracks');
+}
+try {
+	/* attributes by name, as old jQuery reads them */
+	var d = document.getElementById('d');
+	chk('attr by name', d.attributes['onfocusin'].value, 'x');
+	chk('attr expando', d.attributes['onfocusin'].expando, undefined);
+	chk('attr nodeType', d.attributes[0].nodeType + ':' + (d.attributes[0].ownerElement === d), '2:true');
+	chk('attr length', d.attributes.length, 3);
+	/* navigator.connection is an event target */
+	chk('connection', typeof navigator.connection.addEventListener, 'function');
+	/* text tracks: the object model */
+	var v = document.getElementById('v'), t = v.addTextTrack('metadata', 'Metadata');
+	chk('track', t.kind + ':' + t.label + ':' + t.mode + ':' + v.textTracks.length, 'metadata:Metadata:hidden:1');
+	var c1 = new VTTCue(5, 6, 'b'), c2 = new VTTCue(1, 2, 'a');
+	c2.id = 'first';
+	t.addCue(c1); t.addCue(c2);
+	chk('cues', t.cues.length + ':' + t.cues[0].text + ':' + t.cues.getCueById('first').startTime, '2:a:1');
+	t.removeCue(c1);
+	chk('removeCue', t.cues.length + ':' + (c1.track === null), '1:true');
+	chk('VTTCue instanceof', c2 instanceof TextTrackCue, true);
+	/* a port within this page, through window.postMessage */
+	var ch = new MessageChannel();
+	addEventListener('message', function self(e) {
+		if (e.data !== 'own-port') return;
+		removeEventListener('message', self);
+		e.ports[0].postMessage('via own port');
+	});
+	ch.port1.onmessage = function (e) { chk('same-page port', e.data, 'via own port'); done(); };
+	postMessage('own-port', '*', [ch.port2]);
+	/* a port to a worker (Permutive's pattern) */
+	var src = "onmessage = function (e) { var p = e.data.port;" +
+		" p.onmessage = function (m) { p.postMessage('worker got ' + m.data); }; };";
+	var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+	var wc = new MessageChannel();
+	wc.port1.onmessage = function (e) { chk('worker port', e.data, 'worker got ping'); done(); };
+	w.postMessage({ port: wc.port2 }, [wc.port2]);
+	wc.port1.postMessage('ping');
+	/* a port to another frame (Google's sodar pattern) */
+	var f = document.getElementById('f');
+	f.onload = function () {
+		var fc = new MessageChannel(), n = 0;
+		fc.port1.onmessage = function (e) {
+			if (n++ === 0) {
+				chk('frame ready', e.data, 'ready');
+				fc.port1.postMessage('pong');
+			} else {
+				chk('frame port', e.data, 'frame got pong');
+				done();
+				/* a port sent on through the transferred port */
+				var nc = new MessageChannel();
+				nc.port1.onmessage = function (e2) {
+					chk('nested port', e2.data, 'frame nested deep');
+					done();
+				};
+				fc.port1.postMessage('deep', [nc.port2]);
+			}
+		};
+		f.contentWindow.postMessage('hello-port', '*', [fc.port2]);
+	};
+} catch (e) {
+	document.getElementById('o').textContent = out.join('\n') + '\nFAIL exception ' + e;
+}
+setTimeout(function () {
+	if (left > 0) document.getElementById('o').textContent = out.join('\n') +
+		'\nFAIL timed out, ' + left + ' left';
+}, 6000);
+</script>
+</body></html>

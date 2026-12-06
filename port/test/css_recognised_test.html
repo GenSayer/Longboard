@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Recognised-only properties</title>
+<style>
+body { font-family: sans-serif; }
+.p { color: #b00; } .ok { color: #070; }
+#probe1 { width: 100px; background: #0a0; }
+@supports (backdrop-filter: blur(2px)) { #probe1 { width: 300px; background: #d00; } }
+#probe2 { margin-left: 70px; margin-left: anchor-size(width); }
+#ref2 { margin-left: 70px; }
+#probe2, #ref2 { width: 100px; background: #0a0; }
+</style>
+</head>
+<body>
+<h1>Recognised-only properties (libcss parse/generic.c)</h1>
+<p>Values libcss can't compute but whose grammar is known are kept for the
+CSSOM (style.length) but ignored by the cascade, and @supports and
+CSS.supports still say no. Every row should be green.</p>
+<div id="out"></div>
+<p>Visual check (@supports and the cascade): three green boxes of the same width, the lower two indented alike.</p>
+<div id="probe1">probe 1</div>
+<div id="probe2">probe 2</div>
+<div id="ref2">ref 2</div>
+<script>
+var out = document.getElementById('out');
+function t(name, f, want) {
+	var d = document.createElement('div'), got;
+	try { got = String(f()); } catch (e) { got = 'threw ' + e; }
+	d.className = got === want ? 'p ok' : 'p';
+	d.textContent = name + ': ' + got + (got === want ? '' : '  (want ' + want + ')');
+	out.appendChild(d);
+}
+var st = document.createElement('div').style;
+function kept(p, v) { st.cssText = ''; st.setProperty(p, v); return st.length; }
+t('recognised property kept', function () {
+	return kept('backdrop-filter', 'blur(2px)') + ' ' +
+		kept('mask-image', 'url(a.png), linear-gradient(red, blue)') + ' ' +
+		kept('scroll-snap-type', 'x mandatory');
+}, '1 1 1');
+t('invalid values still dropped', function () {
+	return kept('backdrop-filter', 'blur(red)') + ' ' +
+		kept('scroll-snap-type', 'mandatory x') + ' ' +
+		kept('color', 'notacolour') + ' ' + kept('foo-bar', '1px');
+}, '0 0 0 0');
+t('values libcss rejects, grammar accepts', function () {
+	return kept('background-repeat', 'space round') + ' ' +
+		kept('width', 'fit-content(10px)') + ' ' +
+		kept('display', 'inline flow-root');
+}, '1 1 1');
+t('math functions', function () {
+	return kept('width', 'min(10 * (1vw + 1vh) / 2, 12px)') + ' ' +
+		kept('rotate', 'calc(atan2(1px, 2px) + 1deg) 1 0 0') + ' ' +
+		kept('rotate', 'calc(1deg + 1px)') + ' ' +
+		kept('width', 'calc(1px + 2deg)');
+}, '1 1 0 0');
+t('CSS.supports says no for recognised-only', function () {
+	return CSS.supports('backdrop-filter', 'blur(2px)') + ' ' +
+		CSS.supports('(scroll-snap-type: x mandatory)') + ' ' +
+		CSS.supports('display', 'flex');
+}, 'false false true');
+</script>
+</body>
+</html>

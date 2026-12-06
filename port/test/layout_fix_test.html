@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Layout fixes test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 14px 0 4px 0; }
+
+/* pseudo-elements */
+.p1::before { content: "BEFORE "; color: #080; font-weight: bold; }
+.p1::after { content: " AFTER"; color: #800; }
+.p2::before { content: "[" attr(data-x) "] "; color: #008; }
+.p3::before { content: open-quote; } .p3::after { content: close-quote; }
+.p4::before { content: "icon"; background: #fc9; padding: 0 4px; margin-right: 4px; border: 1px solid #c60; }
+.p5::before { content: "left"; float: left; width: 60px; background: #9cf; margin-right: 6px; }
+.p6::after { content: "block after"; display: block; background: #cf9; }
+.p7::before { content: ""; display: none; }
+.p8 { display: flex; } .p8::before { content: "flex item"; background: #fc9; margin-right: 8px; }
+.p9::before { content: url(fit_test.png); }
+.clearfix::after { content: ""; display: table; clear: both; }
+
+/* margins */
+.outer { background: #9cf; }
+.m1 { margin-top: 20px; background: #fc9; }
+.pad { background: #9cf; padding-bottom: 1px; }
+.m2 { margin-bottom: 20px; background: #fc9; }
+.sib1 { margin-bottom: 30px; background: #fc9; } .sib2 { margin-top: 10px; background: #cf9; }
+.empty { margin-top: 15px; margin-bottom: 15px; }
+.neg1 { margin-bottom: 20px; background: #fc9; } .neg2 { margin-top: -10px; background: #cf9; }
+</style>
+</head>
+<body>
+<h2>Pseudo-elements</h2>
+<p class="p1">1 text between</p>
+<p class="p2" data-x="attr">2 attr() in brackets</p>
+<p class="p3">3 quotes around this</p>
+<p class="p4">4 inline box with border before</p>
+<div class="p5">5 floated pseudo-element on the left, text wraps beside it over more than one line when the box is narrow enough to need it</div>
+<div class="p6">6 then a green block</div>
+<div class="p7">7 display none: nothing before this</div>
+<div class="p8">8 then this, side by side</div>
+<p class="p9">9 an image before this</p>
+<div class="clearfix" style="background:#eee"><div style="float:left;width:100px;height:30px;background:#f99">10 float</div></div>
+<p>10 grey box holds the float (clearfix)</p>
+
+<h2>Margins</h2>
+<div class="outer"><div class="m1">11 child margin goes above the blue parent: no blue strip above orange</div></div>
+<div class="pad"><div class="m2">12 bottom margin stays inside the padded parent: blue below orange</div></div>
+<div class="sib1">13 30px gap below me...</div><div class="sib2">...not 40px</div>
+<div class="sib1">14 an empty box between</div><div class="empty"></div><div class="sib2">gap still 30px</div>
+<div class="neg1">15 negative margin: 10px gap</div><div class="neg2">here</div>
+
+<h2>srcset</h2>
+<p>16 the four colour image, not a broken one: <img srcset="fit_test.png 4000w, missing_small.png 100w" src="missing.png" width="80" height="40"></p>
+<p>17 picture picks the PNG source: <picture><source srcset="missing.avif" type="image/avif"><source srcset="fit_test.png" type="image/png"><img src="missing.png" width="80" height="40"></picture></p>
+</body>
+</html>

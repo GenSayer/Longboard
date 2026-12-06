@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Text decoration and outline offset</title>
+<style>
+body { font-family: sans-serif; font-size: 16px; }
+p { margin: 10px 0; }
+.u { text-decoration: underline; }
+.box { display: inline-block; width: 120px; height: 24px; margin: 14px; background: #eee;
+	outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<h1>text-decoration longhands, outline-offset</h1>
+<p><span class="u">Plain underline (unchanged)</span></p>
+<p><span class="u" style="text-decoration-color: red">text-decoration-color: red</span></p>
+<p><span class="u" style="text-decoration-style: dotted">text-decoration-style: dotted</span></p>
+<p><span class="u" style="text-decoration-style: dashed">text-decoration-style: dashed</span></p>
+<p><span class="u" style="text-decoration-style: double">text-decoration-style: double</span></p>
+<p><span class="u" style="text-decoration-style: wavy; text-decoration-color: red">text-decoration-style: wavy (red)</span></p>
+<p><span class="u" style="text-decoration-thickness: 3px">text-decoration-thickness: 3px</span></p>
+<p><span class="u" style="text-underline-offset: 6px">text-underline-offset: 6px</span></p>
+<p><span style="text-decoration: line-through; text-decoration-color: green; text-decoration-thickness: 2px">line-through, green, 2px</span></p>
+<p><a href="#" style="text-decoration-color: rgba(0,0,255,0.4); text-underline-offset: 3px">link with faint underline, offset 3px</a></p>
+<p><span style="text-decoration: underline dotted red">shorthand: underline dotted red</span>
+ <span style="text-decoration: underline wavy blue 2px">underline wavy blue 2px</span>
+ <span style="text-decoration-color: red; text-decoration: underline">shorthand resets colour</span></p>
+<div><span class="box">offset 0</span><span class="box" style="outline-offset: 6px">offset 6px</span><span class="box" style="outline-offset: -6px">offset -6px</span></div>
+</body>
+</html>

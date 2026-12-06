@@ -1,0 +1,5 @@
+LIBRARY LBJXL
+EXPORTS
+	nsjxl_version
+	nsjxl_info
+	nsjxl_decode

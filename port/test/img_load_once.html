@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>img load fires once</title></head>
+<body>
+<pre id="o">running</pre>
+<script>
+/* Fathom's pixel: src set before the image is in the page, then appended;
+ * the load handler removes it.  load must fire once per image. */
+var n = 5, loads = 0, errs = 0, i;
+function add(k) {
+	var img = document.createElement('img');
+	img.style.position = 'absolute';
+	img.src = 'fit_test.png?k=' + k;
+	img.addEventListener('load', function () {
+		loads++;
+		try { img.parentNode.removeChild(img); } catch (e) { errs++; }
+	});
+	document.body.appendChild(img);
+}
+for (i = 0; i < n; i++) add(i);
+setTimeout(function () {
+	document.getElementById('o').textContent = 'loads ' + loads + ' errors ' + errs + '\n' +
+		(loads === n && errs === 0 ? 'PASS img load once' : 'FAIL img load once');
+}, 3000);
+</script>
+</body></html>

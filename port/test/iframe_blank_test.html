@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><title>blank frames</title></head>
+<body>
+<p>Blank documents of iframes added by script (prefix "IB "): served by port/tools/wsecho.py.</p>
+<script>
+var t0 = Date.now(), got = {};
+function ok(c, msg) { console.error('IB ' + (c ? 'ok   ' : 'FAIL ') + msg); }
+function tryv(f) { try { return f(); } catch (e) { return 'threw ' + e.name + ': ' + e.message; } }
+window.addEventListener('message', function (e) { if (e.data && e.data.hello) got[e.data.hello] = e.data; });
+
+/* the ad-script pattern: append, then write the frame's page */
+var f = document.createElement('iframe'), loads = 0;
+f.onload = function () { loads++; };
+f.style.height = '60px';
+document.body.appendChild(f);
+var d = f.contentDocument;
+ok(d !== null && typeof d === 'object', 'contentDocument right after appending');
+ok(f.contentWindow.document === d, 'contentWindow.document is the same document');
+ok(tryv(function () { return !!d.body && d.body.nodeName; }) === 'BODY', 'it has a body');
+d.open();
+d.write('<html><head><title>W</title></head><body style="background:#fdd"><p id="w">written</p>' +
+	'<script>parent.postMessage({ hello: "written", text: document.getElementById("w").textContent,' +
+	' origin: location.origin, ptitle: parent.document.title }, "*");<\/script></body></html>');
+d.close();
+ok(tryv(function () { return d.getElementById('w').textContent; }) === 'written', 'what was written can be read back at once');
+ok(tryv(function () { return d.title; }) === 'W', 'its title');
+
+/* DOM calls instead of write */
+var f2 = document.createElement('iframe');
+f2.style.height = '60px';
+document.body.appendChild(f2);
+tryv(function () {
+	var b = f2.contentDocument.createElement('b');
+	b.id = 'x';
+	b.textContent = 'built with DOM calls';
+	f2.contentDocument.body.appendChild(b);
+});
+
+/* src about:blank counts as blank; a real src gets none */
+var f3 = document.createElement('iframe');
+f3.src = 'about:blank';
+document.body.appendChild(f3);
+ok(f3.contentDocument !== null, 'src="about:blank" has one too');
+var f4 = document.createElement('iframe');
+f4.src = 'iframe_child.html?n=real';
+document.body.appendChild(f4);
+ok(f4.contentDocument === null, 'an iframe with a real src has none until its page loads');
+
+setTimeout(function () {
+	var w = got.written;
+	ok(!!w, 'the written page loads in the frame and its script runs');
+	ok(w && w.text === 'written', 'it sees its own DOM');
+	ok(w && w.origin === location.origin, 'with this page\'s origin (' + (w && w.origin) + ')');
+	ok(w && w.ptitle === 'blank frames', 'and reaches parent.document');
+	ok(loads >= 1, 'load fires at the iframe (' + loads + ')');
+	ok(tryv(function () { return f.contentDocument.title; }) === 'W',
+		'contentDocument is now the frame\'s real document');
+	ok(tryv(function () { return f2.contentDocument.getElementById('x').textContent; }) === 'built with DOM calls',
+		'DOM calls on the blank document reach the frame');
+	console.error('IB done after ' + (Date.now() - t0) + ' ms');
+	for (var i = 0; i < 8; i++) console.error('IB pad ' + new Array(1500).join('x'));
+}, 5000);
+</script>
+</body></html>

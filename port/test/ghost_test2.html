@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><title>Ghost test 2</title>
+<script>
+/* the stylesheet arrives from script, as on macintoshrepository.org */
+setTimeout(function () {
+	var l = document.createElement('link');
+	l.rel = 'stylesheet'; l.type = 'text/css'; l.href = 'ghost_test.css';
+	document.getElementsByTagName('head')[0].appendChild(l);
+}, 300);
+</script>
+</head>
+<body><div id="page">
+<p>Each name should appear once, with no faint copies beside or above it.</p>
+<div id="wof">
+<div class="wof_col" id="c1"></div><div class="wof_col" id="c2"></div><div class="wof_col" id="c3"></div>
+</div>
+<br style="clear:both">
+</div>
+<script>
+var names = 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango'.split(' ');
+for (var c = 1; c <= 3; c++) {
+	var h = '';
+	for (var i = 0; i < names.length; i++)
+		h += '<br><a href="#"><img class="icon" src="fit_test.png" alt="">' + names[i] + c + '</a>';
+	document.getElementById('c' + c).innerHTML = h;
+}
+</script>
+</body></html>

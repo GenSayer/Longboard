@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>audio controls</title>
+<!-- legacy-Windows port: <audio controls> (netsurf/content/handlers/html/media_ui.h).
+     Click the button to play and pause, the bar to seek (or drag it), the
+     volume slider to set the volume, the speaker to mute. -->
+</head>
+<body>
+<p>1. playing (muted autoplay): <audio id="a1" controls autoplay muted loop src="media/s128.mp3">no audio</audio></p>
+<p>2. loaded and seeked, paused: <audio id="a2" controls src="media/s16.flac">no audio</audio></p>
+<p>3. loaded by the page (shows the duration): <audio id="a3" controls><source src="media/ffvorbis.ogg" type="audio/ogg">fallback text</audio></p>
+<p>4. failed (missing file): <audio id="a4" controls src="media/missing.mp3"></audio></p>
+<p>5. no controls (takes no space): [<audio src="media/s128.mp3">hidden</audio>]</p>
+<p>6. styled 400 by 24: <audio controls style="width: 400px; height: 24px" src="media/mono22k.mp3"></audio></p>
+<p id="out">...</p>
+<script>
+var a2 = document.getElementById('a2'), a4 = document.getElementById('a4');
+a2.addEventListener('loadedmetadata', function () { a2.currentTime = a2.duration / 2; });
+a2.load();
+a4.load();
+/* audio_controls.html?auto: clicks the controls from script (the click
+ * handler doesn't need a trusted event): a click at 3/4 of a2's bar seeks
+ * it to 3 s of 4, its mute button mutes it, a1's button pauses a1, and
+ * keys then drive a1 */
+function moveAt(el, fx) {
+	var r = el.getBoundingClientRect();
+	el.dispatchEvent(new MouseEvent('mousemove',
+		{ bubbles: true, clientX: r.left + fx, clientY: r.top + r.height / 2 }));
+}
+function clickAt(el, fx) {
+	var r = el.getBoundingClientRect(), ev = new MouseEvent('click',
+		{ bubbles: true, clientX: r.left + fx, clientY: r.top + r.height / 2 });
+	el.dispatchEvent(ev);
+}
+if (location.search === '?auto') setTimeout(function () {
+	var r = a2.getBoundingClientRect(), b0 = r.height + 4,
+		b1 = r.width - 4 * r.height - 4 - (r.width >= 8 * r.height ? 2 * r.height : 0);
+	var a1 = document.getElementById('a1');
+	clickAt(a2, b0 + 0.75 * (b1 - b0));
+	clickAt(a2, r.width - r.height / 2);	/* a2's mute button */
+	muted = a2.muted;
+	/* a drag: mousemove at 1/4 of the bar seeks to 1 s, then back to 3/4 */
+	moveAt(a2, b0 + 0.25 * (b1 - b0));
+	drag = a2.currentTime.toFixed(1);
+	moveAt(a2, b0 + 0.75 * (b1 - b0));
+	/* the volume slider (w - 3h to w - h - 4): its middle sets 0.5 and
+	 * unmutes */
+	clickAt(a2, r.width - 3 * r.height + (2 * r.height - 4) / 2);
+	vol = a2.volume + (a2.muted ? ' muted' : '');
+	clickAt(a1, 10);
+	/* a1 (muted, so script may play it) was clicked last, so keys go to
+	 * it: Left back 5 s (to 0), l forward 5 s (to the end, 4), h back to
+	 * 0, then Space plays it again */
+	['ArrowLeft', 'l', 'h', ' '].forEach(function (k) {
+		document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+		keys += k === ' ' ? 'Sp' : k;
+		keys += '=' + a1.currentTime.toFixed(1) + ' ';
+	});
+}, 1500);
+var keys = '', muted, drag, vol;
+setTimeout(function () {
+	var a1 = document.getElementById('a1');
+	document.getElementById('out').textContent = 'a1 paused=' + a1.paused +
+		' t=' + a1.currentTime.toFixed(1) + '; a2 t=' + a2.currentTime.toFixed(1) +
+		' d=' + a2.duration.toFixed(1) + '; a3 d=' +
+		document.getElementById('a3').duration.toFixed(1) + '; a4 error=' + (a4.error && a4.error.code) +
+		(location.search === '?auto' ? '; keys ' + keys + 'a2 muted=' + muted + ' drag=' + drag + ' vol=' + vol +
+		' (expect a2 t=3.0; a3 d=4.0; keys ArrowLeft=0.0 l=4.0 h=0.0 Sp=0.0; a1 paused=false; a2 muted=true drag=1.0 vol=0.5)' : '');
+}, 3000);
+</script>
+</body>
+</html>

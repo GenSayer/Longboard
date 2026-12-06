@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>WebAssembly feature probes</title></head>
+<body>
+<h1>WebAssembly feature probes</h1>
+<p>The probe modules of wasm-feature-detect (Surma, Apache-2.0,
+https://github.com/GoogleChromeLabs/wasm-feature-detect) and the joway.io
+checker, which uses the same bytes (licence: wasm_features.LICENSE.txt).
+Each line says yes or no.</p>
+<pre id="out"></pre>
+<script>
+var out = document.getElementById('out');
+function line(s) { out.appendChild(document.createTextNode(s + '\n')); }
+function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+function v(a) { try { return WebAssembly.validate(new Uint8Array(a)); } catch (e) { return false; } }
+function mod(bytes) { try { new WebAssembly.Module(bytes); return true; } catch (e) { return false; } }
+var P = [
+ ['bigInt', function () { return WebAssembly.instantiate(new Uint8Array([0,97,115,109,1,0,0,0,1,6,1,96,1,126,1,126,3,2,1,0,7,5,1,1,98,0,0,10,6,1,4,0,32,0,11])).then(function (r) { return r.instance.exports.b(BigInt(0)) === BigInt(0); }); }],
+ ['bulkMemory', function () { return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,3,1,0,1,10,14,1,12,0,65,0,65,0,65,0,252,10,0,0,11]); }],
+ ['exceptions', function () { return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,6,0,6,64,25,11,11]); }],
+ ['exceptionsFinal', function () { return mod(b64("AGFzbQEAAAABBAFgAAADAgEAChABDgACaR9AAQMAAAsACxoL")); }],
+ ['extendedConst', function () { return v([0,97,115,109,1,0,0,0,5,3,1,0,1,11,9,1,0,65,1,65,2,106,11,0]); }],
+ ['gc', function () { return v([0,97,115,109,1,0,0,0,1,5,1,95,1,120,0]); }],
+ ['jsStringBuiltins', function () { return WebAssembly.instantiate(b64("AGFzbQEAAAABBgFgAW8BfwIXAQ53YXNtOmpzLXN0cmluZwR0ZXN0AAA="), {}, { builtins: ['js-string'] }).then(function () { return true; }); }],
+ ['jspi', function () { return 'Suspending' in WebAssembly; }],
+ ['memory64', function () { return v([0,97,115,109,1,0,0,0,5,3,1,4,1]); }],
+ ['multiMemory', function () { return mod(new Uint8Array([0,97,115,109,1,0,0,0,5,5,2,0,0,0,0])); }],
+ ['multiValue', function () { return v([0,97,115,109,1,0,0,0,1,6,1,96,0,2,127,127,3,2,1,0,10,8,1,6,0,65,0,65,0,11]); }],
+ ['mutableGlobals', function () { return v([0,97,115,109,1,0,0,0,2,8,1,1,97,1,98,3,127,1,6,6,1,127,1,65,0,11,7,5,1,1,97,3,1]); }],
+ ['referenceTypes', function () { return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,7,1,5,0,208,112,26,11]); }],
+ ['relaxedSimd', function () { return v([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,15,1,13,0,65,1,253,15,65,2,253,15,253,128,2,11]); }],
+ ['saturatedFloatToInt', function () { return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,12,1,10,0,67,0,0,0,0,252,0,26,11]); }],
+ ['signExtensions', function () { return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,6,0,65,0,192,26,11]); }],
+ ['simd', function () { return v([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]); }],
+ ['streamingCompilation', function () { return 'compileStreaming' in WebAssembly; }],
+ ['tailCall', function () { return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,6,1,4,0,18,0,11]); }],
+ ['threads', function () { if (typeof MessageChannel !== 'undefined') new MessageChannel().port1.postMessage(new SharedArrayBuffer(1)); return v([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,4,1,3,1,1,10,11,1,9,0,65,0,254,16,2,0,26,11]); }],
+ ['typeReflection', function () { return 'Function' in WebAssembly; }],
+ ['typedFunctionReferences', function () { return mod(b64("AGFzbQEAAAABEANgAX8Bf2ABZAABf2AAAX8DBAMBAAIJBQEDAAEBChwDCwBBCkEqIAAUAGoLBwAgAEEBagsGANIBEAAL")); }],
+ ['wideArithmetic', function () { return v([0,97,115,109,1,0,0,0,1,10,1,96,4,126,126,126,126,2,126,126,3,2,1,0,10,14,1,12,0,32,0,32,1,32,2,32,3,252,19,11]); }]
+];
+var yes = 0, n = 0;
+P.reduce(function (p, t) {
+	return p.then(function () {
+		return Promise.resolve().then(t[1]).then(function (r) { return !!r; }, function (e) { return 'no (' + e + ')'; });
+	}).then(function (r) {
+		n++;
+		if (r === true) yes++;
+		line(t[0] + ': ' + (r === true ? 'yes' : r === false ? 'no' : r));
+	});
+}, Promise.resolve()).then(function () {
+	line('TOTAL ' + yes + '/' + n);
+	document.title = 'done ' + yes + '/' + n;
+});
+</script>
+</body></html>

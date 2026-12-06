@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSSOM over libcss</title>
+<style>
+body { font: 14px sans-serif; }
+.p { padding: 2px 6px; margin: 2px; background: #c33; color: #fff; }
+.p.ok { background: #393; }
+</style>
+</head>
+<body>
+<p>CSS.supports, style.length, 'prop' in style and &lt;style&gt;.sheet
+answer from libcss (css3test.com, browserscore.dev). Every row should be
+green.</p>
+<div id="out"></div>
+<script>
+var out = document.getElementById('out');
+function t(name, f, want) {
+	var d = document.createElement('div'), got;
+	try { got = String(f()); } catch (e) { got = 'threw ' + e; }
+	d.className = got === want ? 'p ok' : 'p';
+	d.textContent = name + ': ' + got + (got === want ? '' : '  (want ' + want + ')');
+	out.appendChild(d);
+}
+var dummy = document.createElement('div');
+var st = dummy.style;
+t('in style: known and unknown', function () {
+	return ('color' in st) + ' ' + ('flexWrap' in st) + ' ' +
+		('borderTopLeftRadius' in st) + ' ' + ('fooBarBaz' in st);
+}, 'true true true false');
+t('valid value sticks', function () {
+	st.cssText = '';
+	st.display = 'flex';
+	return st.length + ' ' + st.item(0);
+}, '1 display');
+t('invalid value does not', function () {
+	st.cssText = '';
+	st.color = 'notacolour';
+	return st.length;
+}, '0');
+t('CSS.supports(prop, value)', function () {
+	return CSS.supports('display', 'grid') + ' ' +
+		CSS.supports('display', 'nonsense');
+}, 'true false');
+t('CSS.supports(condition)', function () {
+	return CSS.supports('(color: red)') + ' ' +
+		CSS.supports('not (color: nonsense)') + ' ' +
+		CSS.supports('(color: red) and (display: bogus)') + ' ' +
+		CSS.supports('(color: red) or (display: bogus)');
+}, 'true true false true');
+t('CSS.supports(selector())', function () {
+	return CSS.supports('selector(:is(a, b))') + ' ' +
+		CSS.supports('selector(:no-such-thing)');
+}, 'true false');
+t('style.sheet.cssRules', function () {
+	var s = document.createElement('style');
+	document.head.appendChild(s);
+	s.textContent = 'a{color:red} @media screen { b{color:blue} i{color:red} } @font-face { font-family: x; src: url(x.woff) } @bogus-rule { x: y }';
+	var r = s.sheet.cssRules, o = [r.length];
+	for (var i = 0; i < r.length; i++) o.push(r[i].constructor.name);
+	o.push(r[1].cssRules.length);
+	o.push(r[2].style.length > 0);
+	document.head.removeChild(s);
+	return o.join(' ');
+}, '3 CSSStyleRule CSSMediaRule CSSFontFaceRule 2 true');
+t('at-rule libcss lacks: no rule', function () {
+	var s = document.createElement('style');
+	document.head.appendChild(s);
+	s.textContent = '@no-such-rule base { a { color: red } }';
+	var n = s.sheet.cssRules.length;
+	document.head.removeChild(s);
+	return n;
+}, '0');
+t('style object still works', function () {
+	var d = document.createElement('div');
+	d.style.marginTop = '5px';
+	d.style.setProperty('padding-left', '2px');
+	return d.getAttribute('style') + ' | ' + d.style.marginTop;
+}, 'margin-top:5px;padding-left:2px | 5px');
+</script>
+</body>
+</html>

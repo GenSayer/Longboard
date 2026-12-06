@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>grid abspos area probe</title>
+<style>
+.c { display: grid; padding: 2px 1px; border: 1px solid black;
+  background: yellow; margin: 0 5px 5px 0; position: relative;
+  width: 30px; height: 25px; grid: 3px 14px 3px / 2px 20px 2px; }
+.c > * { position: absolute; grid-area: 2 / 2 / 3 / 3; background: teal;
+  width: 21px; height: 21px; justify-self: safe end; align-self: safe center; }
+.big > * { width: 33px; height: 35px; }
+#out { clear: both; font: 14px monospace; padding-top: 50px; }
+</style>
+</head>
+<body>
+<div class="c"><div></div></div>
+<div class="c big"><div></div></div>
+<div id="out"></div>
+<script>
+onload = function () {
+	var r = [], k = document.querySelectorAll('.c > div');
+	for (var i = 0; i < k.length; i++)
+		r.push(k[i].offsetLeft + ',' + k[i].offsetTop + ' ' +
+			k[i].offsetWidth + 'x' + k[i].offsetHeight);
+	document.getElementById('out').textContent = r.join(' | ') +
+		' (want 2,... and 2,...)';
+};
+</script>
+</body>
+</html>

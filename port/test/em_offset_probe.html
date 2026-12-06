@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>em offset probe</title>
+<style>
+div.w { font: 20px/1 serif; position: relative; width: 1em; height: 20px; }
+#a { position: absolute; left: 1.1em; top: 0; width: 1em; height: 20px; background: black; }
+#b { position: absolute; left: 22px; top: 25px; width: 20px; height: 20px; background: black; }
+#out { font: 14px monospace; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="w"><div id="a"></div><div id="b"></div></div>
+<div id="out"></div>
+<script>
+onload = function () {
+	var a = document.getElementById('a');
+	document.getElementById('out').textContent = '1.1em -> ' +
+		a.offsetLeft + ' (want 22)';
+	if (a.offsetLeft != 22)
+		document.getElementById('out').style.background = 'red';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><title>Alpine eval test</title></head><body>
+<p>Alpine.js evaluates directive expressions like this (Ars Technica's
+menus); each line should end "ok".</p>
+<pre id="out">script did not run</pre>
+<span id="probe" :id="a" x-on:click.outside="b" @focusin.window="c" x-show="d"></span>
+<script>
+var out = [];
+function t(name, f) {
+  try { out.push(name + ': ' + f()); } catch (e) { out.push(name + ': ERROR ' + e); }
+}
+var AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+t('AsyncFunction', function () { return typeof AsyncFunction; });
+t('with in AsyncFunction', function () {
+  var fn = new AsyncFunction(['__self', 'scope'],
+    'with (scope) { __self.result = open }; __self.finished = true; return __self.result;');
+  var self = {};
+  var p = fn.call(null, self, { open: false });
+  return (self.finished === true && self.result === false) ? 'ok' : 'bad ' + JSON.stringify(self);
+});
+t('Proxy scope', function () {
+  var target = { open: false };
+  var scope = new Proxy({}, {
+    has: function (o, k) { return k === 'open'; },
+    get: function (o, k) { if (k === Symbol.unscopables) return undefined; return target[k]; }
+  });
+  var self = {};
+  new Function('__self', 'scope', 'with (scope) { __self.result = open }')(self, scope);
+  return self.result === false ? 'ok' : 'bad ' + self.result;
+});
+t('queueMicrotask', function () { return typeof queueMicrotask === 'function' ? 'ok' : 'missing'; });
+t('MutationObserver', function () { return typeof MutationObserver === 'function' ? 'ok' : 'missing'; });
+t('el._x prop', function () { var d = document.createElement('div'); d._x_dataStack = [1]; return d._x_dataStack[0] === 1 ? 'ok' : 'bad'; });
+t('closest', function () { return typeof document.body.closest === 'function' ? 'ok' : 'missing'; });
+t('CustomEvent', function () { return typeof CustomEvent === 'function' ? 'ok' : 'missing'; });
+t('WeakMap', function () { return typeof WeakMap === 'function' ? 'ok' : 'missing'; });
+t('getAttributeNames', function () { return typeof document.body.getAttributeNames === 'function' ? 'ok' : 'missing'; });
+t('attributes with colon', function () {
+  var d = document.createElement('div');
+  d.innerHTML = '<span :id="x" x-on:click.outside="y" @focusin.window="z"></span>';
+  var a = d.firstChild.attributes;
+  return a.length === 3 ? 'ok' : 'bad ' + a.length;
+});
+t('attributes, plain via innerHTML', function () {
+  var d = document.createElement('div');
+  d.innerHTML = '<span id="x" title="y"></span>';
+  return d.firstChild.attributes.length === 2 ? 'ok' : 'bad ' + d.firstChild.attributes.length;
+});
+t('attributes, setAttribute', function () {
+  var d = document.createElement('span');
+  d.setAttribute('id', 'x'); d.setAttribute('x-on:click', 'y');
+  return d.attributes.length === 2 ? 'ok' : 'bad ' + d.attributes.length;
+});
+t('attributes, parsed element', function () {
+  var p = document.getElementById('probe');
+  var a = p.attributes, names = [];
+  for (var i = 0; i < a.length; i++) names.push(a[i].name);
+  return names.join(',') === 'id,:id,x-on:click.outside,@focusin.window,x-show' ? 'ok' : 'bad ' + names.join(',');
+});
+t('Array.from(attributes)', function () {
+  return Array.from(document.getElementById('probe').attributes).length === 5 ? 'ok' : 'bad';
+});
+document.getElementById('out').textContent = out.join('\n');
+</script>
+</body></html>

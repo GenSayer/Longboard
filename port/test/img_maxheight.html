@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><title>img max-height in table cells, flex and grid</title>
+<style>
+img.m { max-width: 100%; max-height: 20px; height: auto; }
+.g { display: grid; grid-template-columns: 1fr 1fr; }
+.g > div { display: contents; }
+.f { display: flex; flex-direction: column; align-items: center; }
+td, th, .g span { border: 1px solid #888; }
+</style></head>
+<body>
+<p>Each image should be 40 x 20 (an 80 x 40 PNG held to max-height 20px).</p>
+<p>block: <img class="m" id="i1" src="fit_test.png"></p>
+<table><tr><th><img class="m" id="i2" src="fit_test.png"></th></tr></table>
+<table><tr><th class="f"><img class="m" id="i3" src="fit_test.png"><span>name</span></th></tr></table>
+<div class="g"><div><span class="f"><img class="m" id="i4" src="fit_test.png"></span><span>x</span></div></div>
+<table class="g"><thead style="display:contents"><tr style="display:contents"><th class="f"><img class="m" id="i5" src="fit_test.png"></th><th>y</th></tr></thead></table>
+<pre id="o"></pre>
+<script>
+addEventListener('load', function () {
+	var o = [];
+	for (var i = 1; i <= 5; i++) {
+		var r = document.getElementById('i' + i).getBoundingClientRect();
+		o.push('i' + i + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+	}
+	document.getElementById('o').textContent = o.join('\n');
+});
+</script>
+</body></html>

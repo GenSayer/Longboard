@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><title>iframes from script</title></head>
+<body>
+<p>Iframes added by script (prefix "IF "): served by port/tools/wsecho.py.</p>
+<script>
+/* Iframes the script adds, removes and re-points load and close, hidden
+ * ones load too, and frames talk through postMessage (window.parent, top,
+ * iframe.contentWindow). html5test's CSP 1.0 check (csp_frame.html) is one
+ * of them. */
+var t0 = Date.now();
+function ok(c, msg) { console.error('IF ' + (c ? 'ok   ' : 'FAIL ') + msg); }
+function done() {
+	console.error('IF done after ' + (Date.now() - t0) + ' ms');
+	for (var i = 0; i < 8; i++) console.error('IF pad ' + new Array(1500).join('x'));
+}
+ok(window.top === window && window.parent === window, 'top page: top and parent are the window');
+ok(window.frameElement === null, 'top page: frameElement is null');
+
+var got = {};
+window.addEventListener('message', function (e) {
+	var d = e.data;
+	if (typeof d === 'string') { got.csp = d; return; }
+	if (d.hello) got[d.hello] = e;
+	if (d.echo !== undefined) got['echo_' + d.echo] = e;
+	if (d.top) got['top_' + d.top] = e;
+});
+function add(n, style) {
+	var f = document.createElement('iframe');
+	f.src = 'iframe_child.html?n=' + n;
+	if (style) f.setAttribute('style', style);
+	document.body.appendChild(f);
+	return f;
+}
+var fa = add('a', 'height:60px');
+var fh = add('hid', 'visibility:hidden');
+add('none', 'display:none');
+var fn = add('nest', 'height:120px');
+var fg = add('gone', 'height:60px');
+var fc = document.createElement('iframe');
+fc.src = 'csp_frame.html';
+fc.style.visibility = 'hidden';
+document.body.appendChild(fc);
+ok(fa.contentWindow !== null && typeof fa.contentWindow.postMessage === 'function',
+	'contentWindow has postMessage');
+ok(fa.contentWindow === fa.contentWindow, 'contentWindow is the same object each time');
+
+function wait(names, ms, then) {
+	var end = Date.now() + ms;
+	(function poll() {
+		var i, all = true;
+		for (i = 0; i < names.length; i++) if (!got[names[i]]) all = false;
+		if (all || Date.now() > end) then(); else setTimeout(poll, 200);
+	})();
+}
+
+var gw;
+wait(['a', 'hid', 'none', 'nest', 'gone', 'csp', 'top_grand'], 15000, function () {
+	ok(got.a && got.a.source === fa.contentWindow, 'added iframe loads and posts; source is its contentWindow');
+	ok(got.a && got.a.data.inFrame && got.a.data.sameTop, 'in the frame: top and parent are not the window');
+	ok(got.a && got.a.origin === location.origin, 'message origin is the sender\'s');
+	ok(!!got.hid, 'visibility:hidden iframe loads');
+	ok(!!got.none, 'display:none iframe loads');
+	ok(!!got.nest, 'nested: middle frame loads');
+	ok(got.top_grand && got.top_grand.source === fn.contentWindow,
+		'nested: inner frame writes to top; source is the outer iframe');
+	ok(got.csp === 'csp10:passed', 'html5test CSP 1.0 in a frame: ' + got.csp);
+
+	/* step 2: talk to a frame, remove one, re-point one */
+	fa.contentWindow.postMessage('bad', 'http://example.invalid');
+	fa.contentWindow.postMessage('ping', '*');
+	fa.contentWindow.postMessage({ deep: [1, 'two', { three: 3 }] }, location.origin);
+	gw = fg.contentWindow;
+	ok(gw.closed === false, 'frame window open before removal');
+	fg.parentNode.removeChild(fg);
+	ok(fg.contentWindow === null, 'removed iframe has no contentWindow');
+	fh.src = 'iframe_child.html?n=hid2';
+	wait(['echo_ping', 'hid2', 'echo_[object Object]'], 8000, function () {
+		var d = got['echo_[object Object]'];
+		ok(got.echo_ping && got.echo_ping.data.fromParent, 'parent to frame; frame sees source === parent');
+		ok(d && JSON.stringify(d.data.echo) === '{"deep":[1,"two",{"three":3}]}', 'structured data survives');
+		ok(!got.echo_bad, 'targetOrigin that does not match is dropped');
+		ok(!!got.hid2, 'changed src loads the new page');
+		ok(gw.closed === true, 'removed iframe\'s window is closed');
+		done();
+	});
+});
+</script>
+</body></html>

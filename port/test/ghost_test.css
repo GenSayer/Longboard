@@ -1,0 +1,6 @@
+body { font: 14px sans-serif; margin: 0; background: #eef5c8; }
+#page { width: 700px; margin: 0 auto; padding: 20px; background: rgba(255,255,255,0.85); position: relative; }
+.icon { position: relative; text-decoration: none; }
+.wof_col { float: left; width: 33%; overflow: hidden; white-space: nowrap; line-height: 100%; }
+.wof_col a { white-space: nowrap; overflow: hidden; display: inline-block; font-size: 14.5px; }
+.wof_col img { width: 20px; height: 20px; vertical-align: middle; }

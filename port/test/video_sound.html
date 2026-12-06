@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Video with sound tracks</title>
+<!-- NetSurf legacy-Windows port: sound tracks inside video containers.
+     Each clip autoplays muted (sound needs a click first); the table shows
+     each one's time and state after a few seconds.  av1_aac.mp4 has sound
+     only in builds whose lbaudio.dll decodes AAC (the aac build options) -->
+</head>
+<body>
+<h1>Video with sound tracks</h1>
+<table id="t" border="1">
+<tr><th>file</th><th>sound</th><th>state</th></tr>
+</table>
+<script>
+var clips = [
+	['theora_opus.ogv', 'Opus beside Theora in Ogg'],
+	['vp8_mp3.mkv', 'MP3 in Matroska'],
+	['vp8_flac.mkv', 'FLAC in Matroska'],
+	['vp8_pcm.mkv', '16-bit PCM in Matroska'],
+	['vp8_f32.mkv', 'float PCM in Matroska'],
+	['av1_mp3.mp4', 'MP3 in MP4'],
+	['av1_opus.mp4', 'Opus in MP4'],
+	['av1_aac.mp4', 'AAC in MP4 (aac builds)']
+];
+var vids = [];
+var t = document.getElementById('t');
+for (var i = 0; i < clips.length; i++) {
+	var tr = document.createElement('tr');
+	var v = document.createElement('video');
+	v.src = 'media/video/' + clips[i][0];
+	v.autoplay = true;
+	v.muted = true;
+	v.controls = true;
+	v.width = 160;
+	vids.push(v);
+	var c1 = document.createElement('td');
+	c1.appendChild(v);
+	c1.appendChild(document.createTextNode(' ' + clips[i][0]));
+	var c2 = document.createElement('td');
+	c2.textContent = clips[i][1];
+	var c3 = document.createElement('td');
+	c3.id = 's' + i;
+	c3.textContent = 'waiting';
+	tr.appendChild(c1);
+	tr.appendChild(c2);
+	tr.appendChild(c3);
+	t.appendChild(tr);
+}
+setTimeout(function () {
+	for (var i = 0; i < vids.length; i++) {
+		var v = vids[i];
+		document.getElementById('s' + i).textContent =
+			'time ' + v.currentTime.toFixed(1) + ' of ' +
+			v.duration.toFixed(1) + ', ready ' + v.readyState +
+			(v.error ? ', error ' + v.error.code : '') +
+			(v.ended ? ', ended' : '');
+	}
+}, 2500);
+</script>
+</body>
+</html>

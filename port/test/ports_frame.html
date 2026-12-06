@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>port frame</title></head>
+<body>
+<script>
+/* the sodar pattern: the parent sends a port, the frame answers on it */
+addEventListener('message', function (e) {
+	if (e.data !== 'hello-port') return;
+	var p = e.ports[0];
+	p.onmessage = function (m) {
+		if (m.ports && m.ports.length) { m.ports[0].postMessage('frame nested ' + m.data); return; }
+		p.postMessage('frame got ' + m.data);
+	};
+	p.postMessage('ready');
+});
+</script>
+</body></html>

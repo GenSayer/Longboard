@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><title>CSSOM edits of existing rules</title>
+<style id="s">
+body { font: 16px sans-serif; }
+.a { background: red; width: 300px; height: 20px; }
+.b:hover, .b { color: red; }
+@media screen {
+  .c { background: red; width: 300px; height: 20px; }
+}
+.d { background: red; width: 300px; height: 20px; }
+.e { background: green; width: 300px; height: 20px; }
+.f { width: 300px; height: 20px; }
+</style>
+<style id="t">.g { background: red; width: 300px; height: 20px; }</style>
+</head><body>
+<p>Each bar is green; no red. The line below lists what the script read.</p>
+<div class="a"></div><br>
+<div class="b">This text is green.</div><br>
+<div class="c"></div><br>
+<div class="d"></div><br>
+<div class="e"></div><br>
+<div class="f"></div><br>
+<div class="g"></div>
+<pre id="out"></pre>
+<script>
+var log = [];
+function rule(sheet, sel) {
+	var r = sheet.cssRules, i;
+	for (i = 0; i < r.length; i++)
+		if (r[i].selectorText === sel) return r[i];
+	return null;
+}
+var s = document.getElementById('s').sheet;
+try {
+	/* style edit */
+	var a = rule(s, '.a');
+	log.push('a: ' + (a ? a.style.backgroundColor || a.style.getPropertyValue('background') : 'none'));
+	a.style.background = 'green';
+	/* selector list read and edit */
+	var b = rule(s, '.b:hover, .b');
+	log.push('b: ' + (b ? 'found' : 'none'));
+	b.style.setProperty('color', 'green');
+	/* inside @media */
+	var m = null;
+	for (var k = 0; k < s.cssRules.length; k++)
+		if (s.cssRules[k].type === 4) m = s.cssRules[k];
+	log.push('media: ' + m.conditionText + ' ' + m.cssRules.length);
+	m.cssRules[0].style.backgroundColor = 'green';
+	m.cssRules[0].style.removeProperty('background');
+	m.cssRules[0].style.background = 'green';
+	/* deleteRule of an original rule: .d falls back to .d2, added */
+	var di = Array.prototype.indexOf.call(s.cssRules, rule(s, '.d'));
+	s.deleteRule(di);
+	s.insertRule('.d { background: green; width: 300px; height: 20px; }',
+		s.cssRules.length);
+	/* cssText of a whole declaration block */
+	rule(s, '.f').style.cssText = 'background: green; width: 300px; height: 20px';
+	log.push('f: ' + rule(s, '.f').style.cssText);
+	/* selectorText change */
+	var t = document.getElementById('t').sheet;
+	t.cssRules[0].selectorText = '.nothing';
+	t.insertRule('.g { background: green; width: 300px; height: 20px; }', 1);
+	log.push('g: ' + t.cssRules[0].cssText);
+} catch (e) {
+	log.push('error: ' + e);
+	document.body.style.background = 'red';
+}
+document.getElementById('out').textContent = log.join('\n');
+</script>
+</body></html>

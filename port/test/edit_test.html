@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><title>contenteditable</title>
+<style>
+body { margin: 0; font: 16px sans-serif; }
+#ed { position: absolute; left: 20px; top: 20px; width: 400px; min-height: 60px;
+	border: 1px solid #888; padding: 4px; }
+#out { position: absolute; left: 20px; top: 200px; }
+</style></head>
+<body>
+<div id="ed" contenteditable="true">Hello world</div>
+<pre id="out"></pre>
+<script>
+var out = document.getElementById('out'), ed = document.getElementById('ed');
+function log(s) { out.textContent += s + '\n'; console.error('T ' + s); }
+function check(n, ok) { log((ok ? 'ok   ' : 'FAIL ') + n); }
+var span = document.createElement('span');
+ed.appendChild(span);
+check('isContentEditable', ed.isContentEditable && span.isContentEditable &&
+	!document.body.isContentEditable && ed.contentEditable === 'true');
+ed.removeChild(span);
+check('queryCommandSupported honest', document.queryCommandSupported('insertText') &&
+	!document.queryCommandSupported('bold'));
+check('execCommand without caret', document.execCommand('insertText', false, 'x') === false);
+var inputs = [];
+ed.addEventListener('beforeinput', function (e) { inputs.push('b:' + e.inputType); });
+ed.addEventListener('input', function (e) { inputs.push(e.inputType + (e.data ? '=' + e.data : '')); });
+ed.addEventListener('focus', function () { log('focus'); });
+/* after the typing steps of nsui.py: report */
+setTimeout(function () {
+	log('text [' + ed.innerHTML + ']');
+	log('inputs ' + inputs.join(','));
+	var s = getSelection();
+	check('selection has caret', s.rangeCount === 1 && s.anchorNode !== null);
+	check('execCommand insertText', document.execCommand('insertText', false, '!'));
+	log('text2 [' + ed.innerHTML + ']');
+	document.designMode = 'on';
+	check('designMode', document.designMode === 'on' && document.body.isContentEditable);
+	document.designMode = 'off';
+	for (var i = 0; i < 8; i++) console.error('T pad ' + new Array(1500).join('x'));
+}, 9000);
+log('ready');
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Font cache</title>
+<style>
+.f0 { font-family: sans-serif; } .f1 { font-family: serif; }
+.f2 { font-family: monospace; } .f3 { font-family: cursive; }
+.f4 { font-family: fantasy; }
+</style></head>
+<body>
+<h1>Font cache</h1>
+<div id="out"></div>
+<script>
+/* For the text width cache in frontends/win32legacy/font.c.  Open it in a
+ * build made with NS_FONT_CACHE_CHECK and read the FONTCHECK lines, or compare
+ * screenshots of two builds.  It shows one word in every combination the
+ * cache key has to tell apart, more styles than there are font slots, strings
+ * around the length limit, and wide text, and then changes the page so that
+ * the same text is measured again in a rebuild. */
+var h = '', sizes = [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30];
+var weights = ['normal', 'bold', '100', '900'], styles = ['normal', 'italic', 'oblique'];
+var words = ['illicit', 'WWWWMMMM', 'width', 'naïve café', 'Ελληνικά', 'Русский',
+	'日本語のテキスト', '한국어', 'مرحبا', '✔ ✘ ○', 'a', ' spaced  out '];
+var f, s, w, t, x, i, long = '';
+
+for (f = 0; f < 5; f++)
+	for (s = 0; s < sizes.length; s++)
+		for (t = 0; t < styles.length; t++)
+			for (w = 0; w < weights.length; w++) {
+				x = words[(f + s + t + w) % words.length];
+				h += '<span class="f' + f + '" style="font-size:' + sizes[s] +
+					'px;font-weight:' + weights[w] + ';font-style:' + styles[t] +
+					'">' + x + '</span> ';
+			}
+h += '<hr>';
+for (i = 0; i < 300; i++) long += String.fromCharCode(97 + (i * 7) % 26);
+for (i = 250; i < 262; i++)
+	h += '<div style="white-space:nowrap">' + long.substring(0, i) + '</div>';
+h += '<hr><p style="width:300px">';
+for (i = 0; i < 400; i++) h += words[i % words.length] + ' ';
+h += '</p><pre>' + long + '</pre>';
+document.getElementById('out').innerHTML = h;
+window.setTimeout(function () {
+	document.getElementById('out').style.marginLeft = '10px';
+	console.error('FONTPAGE done');
+}, 300);
+</script>
+</body></html>

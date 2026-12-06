@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html><head><title>JS bench</title></head>
+<body>
+<table id="t"><tbody id="b"></tbody></table>
+<div id="sink"></div>
+<script>
+/* Timed sections that report "BENCH name ms" through console.error, read by
+ * port/tools/jsregress.py.  The DOM sections copy what html5test's
+ * updateItems does to a table of 600 rows.  The engine sections cover the
+ * interpreter by itself, so that a change to one path can't quietly cost
+ * another.  ES3 only.  Each section also keeps a checksum and BENCHSUM is
+ * logged, so a speedup that changes an answer shows up as a failure.
+ *
+ * Each section runs from its own timer so that none of them meets the script
+ * time limit, and on a slow machine (BENCH scale 10 in the log, a 486 say)
+ * the engine loops are a tenth as long.  Compare runs at the same scale. */
+var ROWS = 600, sum = 0, rows = [], results = '', i, j, S = 1, queue = [];
+
+function now() { return new Date().getTime(); }
+function bench(name, f) {
+	queue[queue.length] = [name, f];
+}
+function runnext() {
+	var q, t;
+	if (queue.length == 0) {
+		console.error('BENCHSUM ' + (sum & 0x7fffffff));
+		console.error('BENCH done 0');
+		/* the log is buffered: push the last lines out of it */
+		for (i = 0; i < 6; i++)
+			console.error('BENCH pad ' + results.substring(0, 1000));
+		return;
+	}
+	q = queue.shift();
+	t = now();
+	q[1]();
+	console.error('BENCH ' + q[0] + ' ' + (now() - t));
+	window.setTimeout(runnext, 0);
+}
+
+(function () {
+	var t = now(), a = 0;
+	for (i = 0; i < 20000; i++) a = (a + i) & 65535;
+	if (now() - t >= 20) S = 10;
+	console.error('BENCHSCALE ' + S);
+})();
+
+for (i = 0; i < ROWS; i++) {
+	rows[i] = 'feature-key-' + i;
+	results += (i ? ',' : '') + rows[i] + '=' + (i & 7);
+}
+
+bench('dom.build_table', function () {
+	var b = document.getElementById('b'), r, c, d;
+	for (i = 0; i < ROWS; i++) {
+		r = document.createElement('tr');
+		r.id = 'row-' + rows[i];
+		c = document.createElement('th');
+		c.appendChild(document.createTextNode('name'));
+		r.appendChild(c);
+		d = document.createElement('td');
+		d.appendChild(document.createTextNode('x'));
+		r.appendChild(d);
+		b.appendChild(r);
+	}
+});
+
+bench('dom.getbyid', function () {
+	for (i = 0; i < ROWS; i++)
+		if (document.getElementById('row-' + rows[i])) sum++;
+});
+bench('dom.getbyid_miss', function () {
+	for (i = 0; i < 100; i++)
+		if (document.getElementById('nothing-' + i)) sum++;
+});
+bench('dom.childnodes', function () {
+	var r = document.getElementById('b').firstChild;
+	for (; r; r = r.nextSibling) {
+		sum += r.childNodes.length;
+		if (r.childNodes[1]) sum++;
+	}
+});
+bench('dom.tbody_childnodes_i', function () {
+	var c = document.getElementById('b').childNodes, n = c.length;
+	for (i = 0; i < n; i += 5)
+		if (c[i].nodeType == 1) sum++;
+});
+bench('dom.innerhtml_cell', function () {
+	var r = document.getElementById('b').firstChild;
+	for (; r; r = r.nextSibling)
+		r.childNodes[1].innerHTML =
+			'<div>Yes <span class="check">y</span></div>';
+});
+bench('dom.create_append', function () {
+	var s = document.getElementById('sink'), e;
+	for (i = 0; i < 500; i++) {
+		e = document.createElement('div');
+		e.className = 'c' + (i & 3);
+		e.appendChild(document.createTextNode('t'));
+		s.appendChild(e);
+	}
+});
+bench('dom.attr', function () {
+	var r = document.getElementById('b').firstChild;
+	for (; r; r = r.nextSibling) {
+		r.setAttribute('data-x', 'y');
+		if (r.getAttribute('data-x') == 'y') sum++;
+	}
+});
+bench('dom.queryall', function () {
+	for (i = 0; i < 10; i++)
+		sum += document.getElementsByTagName('td').length;
+});
+
+bench('re.new_exec', function () {
+	var m;
+	for (i = 0; i < ROWS; i++) {
+		m = new RegExp(rows[i] + '=(-?[0-9]+)').exec(results);
+		if (m) sum += parseInt(m[1], 10);
+	}
+});
+bench('re.miss', function () {
+	for (i = 0; i < 100; i++)
+		if (new RegExp('absent-' + i + '=(-?[0-9]+)').exec(results)) sum++;
+});
+bench('re.cached_exec', function () {
+	var re = /feature-key-599=([0-9]+)/, m;
+	for (i = 0; i < 100; i++) {
+		m = re.exec(results);
+		if (m) sum += m[1].length;
+	}
+});
+bench('re.class_scan', function () {
+	sum += results.replace(/[0-9]+/g, '#').length;
+	sum += results.split(/,/).length;
+});
+bench('str.concat_index', function () {
+	var s = '';
+	for (i = 0; i < 20000 / S; i++) s += 'x';
+	for (i = 0; i < 20000 / S; i++) sum += s.charCodeAt(i) & 1;
+	for (i = 0; i < 200; i++) sum += results.indexOf('feature-key-' + (i * 3));
+});
+bench('str.split_join', function () {
+	for (i = 0; i < 20; i++)
+		sum += results.split(',').join(';').length;
+});
+bench('js.loop_arith', function () {
+	var a = 0;
+	for (i = 0; i < 1000000 / S; i++) a = (a + i * 3) & 65535;
+	sum += a;
+});
+bench('js.prop_call', function () {
+	var o = { n: 0, inc: function (d) { this.n += d; } };
+	for (i = 0; i < 300000 / S; i++) o.inc(1);
+	sum += o.n;
+});
+bench('js.array', function () {
+	var a = [];
+	for (i = 0; i < 100000 / S; i++) a[i] = i;
+	for (j = 0; j < 3; j++)
+		for (i = 0; i < 100000 / S; i++) sum = (sum + a[i]) & 65535;
+});
+bench('js.alloc', function () {
+	var o;
+	for (i = 0; i < 100000 / S; i++) o = { a: i, b: [i], c: 'x' };
+	sum += o.a;
+});
+bench('js.json', function () {
+	var s = JSON.stringify(rows);
+	for (i = 0; i < 50 / S; i++) sum += JSON.parse(s).length;
+});
+window.setTimeout(runnext, 0);
+</script>
+</body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSS grid test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 12px 0 2px 0; }
+.g { display: grid; gap: 4px; background: #ddd; border: 1px solid #333; }
+.g div { background: #9cf; padding: 2px; border: 1px solid #036; }
+.fixed { width: 400px; }
+
+#t1 { grid-template-columns: 100px 1fr 2fr; }
+#t2 { grid-template-columns: repeat(3, 1fr); }
+#t3 { grid-template-columns: repeat(12, 1fr); }
+#t4 { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+#t5 { grid-template-columns: 5em 25% auto; }
+#t6 { grid-template-columns: repeat(4, 1fr); }
+#t6 .a { grid-column: 1 / -1; background: #fc9; }
+#t6 .b { grid-column: span 2; background: #cf9; }
+#t6 .c { grid-column: 4; grid-row: 2 / span 2; background: #f9c; }
+#t7 {
+	grid-template-columns: 80px 1fr 1fr;
+	grid-template-areas: "head head head" "side main main" "foot foot foot";
+}
+#t7 .h { grid-area: head; background: #fc9; }
+#t7 .s { grid-area: side; background: #cf9; }
+#t7 .m { grid-area: main; }
+#t7 .f { grid-area: foot; background: #f9c; }
+#t8 { grid-template-columns: 60px 60px 60px; justify-content: center; }
+#t9 { grid-template-columns: 1fr 1fr 1fr; justify-items: center; align-items: center; }
+#t9 .e { justify-self: end; align-self: end; background: #fc9; }
+#t10 { grid-template-rows: 30px 30px; grid-template-columns: 1fr 1fr 1fr; grid-auto-flow: column; }
+#t11 { grid-template-columns: 1fr 1fr; }
+#t11 .p { position: absolute; right: 20px; top: 4px; background: #fc9; }
+#t12 { grid-template-columns: repeat(2, minmax(150px, 1fr)) 100px; }
+#t13 { display: inline-grid; grid-template-columns: 50px 50px; }
+#t14 { display: grid; grid-template-columns: 1fr 1fr; place-items: end center; height: 60px; background: #ddd; }
+#t15 { grid-template-columns: 1fr 1fr 1fr; grid-auto-flow: row dense; }
+#t15 .w { grid-column: span 2; background: #fc9; }
+</style>
+</head>
+<body>
+<h2>1. 100px 1fr 2fr, narrow cell text wraps</h2>
+<div class="g fixed" id="t1"><div>100</div><div>one</div><div>two fr, with enough text to wrap inside its track on a narrow grid</div><div>A</div><div>B</div></div>
+<h2>2. repeat(3, 1fr), rows stretch</h2>
+<div class="g fixed" id="t2"><div>1</div><div>2 and a second line<br>here</div><div>3</div><div>4</div></div>
+<h2>3. repeat(12, 1fr)</h2>
+<div class="g" id="t3"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div></div>
+<h2>4. auto-fill minmax(120px, 1fr): 3 across in 400px</h2>
+<div class="g fixed" id="t4"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+<h2>5. 5em 25% auto</h2>
+<div class="g fixed" id="t5"><div>5em</div><div>25%</div><div>auto</div></div>
+<h2>6. Placement: full row, span 2, column 4 over two rows</h2>
+<div class="g fixed" id="t6"><div class="a">1 / -1</div><div class="b">span 2</div><div class="c">col 4 rows 2-3</div><div>auto</div><div>auto</div><div>auto</div></div>
+<h2>7. Areas: head, side and main, foot</h2>
+<div class="g fixed" id="t7"><div class="m">main</div><div class="f">foot</div><div class="h">head</div><div class="s">side</div></div>
+<h2>8. justify-content: center</h2>
+<div class="g fixed" id="t8"><div>a</div><div>b</div><div>c</div></div>
+<h2>9. justify-items and align-items center, last end</h2>
+<div class="g fixed" id="t9"><div>tall<br>tall<br>tall</div><div>c</div><div class="e">end</div></div>
+<h2>10. Column flow: 1 2 / 3 4 / 5 by columns</h2>
+<div class="g fixed" id="t10"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+<h2>11. Absolute child takes no cell</h2>
+<div class="g fixed" id="t11" style="position:relative"><div class="p">abs</div><div>1</div><div>2</div></div>
+<h2>12. Two minmax tracks then 100px</h2>
+<div class="g fixed" id="t12"><div>a</div><div>b</div><div>c</div></div>
+<h2>13. inline-grid in text</h2>
+before <div class="g" id="t13"><div>1</div><div>2</div></div> after
+<h2>14. place-items: end center</h2>
+<div class="fixed" id="t14"><div>a</div><div>b</div></div>
+<h2>15. Dense: 4 fills the gap left by 3 wide</h2>
+<div class="g fixed" id="t15"><div>1</div><div>2</div><div class="w">3 wide</div><div>4</div></div>
+</body>
+</html>

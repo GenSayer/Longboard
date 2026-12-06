@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><title>drag and drop</title>
+<style>
+body { margin: 0; font: 14px sans-serif; }
+#src { position: absolute; left: 20px; top: 20px; width: 120px; height: 60px;
+	background: #48c; color: white; }
+#dst { position: absolute; left: 300px; top: 20px; width: 160px; height: 100px;
+	background: #ddd; border: 2px dashed #888; }
+#dst.over { background: #cfc; }
+#out { position: absolute; left: 20px; top: 160px; }
+</style></head>
+<body>
+<div id="src" draggable="true">drag me</div>
+<div id="dst">drop here</div>
+<pre id="out"></pre>
+<script>
+var out = document.getElementById('out');
+function log(s) { out.textContent += s + '\n'; console.error('B2 ' + s); }
+function check(n, ok) { log((ok ? 'ok   ' : 'FAIL ') + n); }
+var src = document.getElementById('src'), dst = document.getElementById('dst');
+var div = document.createElement('div');
+check('draggable reflects', src.draggable === true && div.draggable === false &&
+	document.createElement('img').draggable === true);
+check('ondrop in div', 'ondrop' in div && 'ondragstart' in div);
+var dt = new DataTransfer();
+dt.setData('text', 'abc');
+check('DataTransfer', dt.getData('text/plain') === 'abc' && dt.types[0] === 'text/plain' &&
+	dt.items.length === 1);
+check('DragEvent', new DragEvent('drop', { dataTransfer: dt }).dataTransfer === dt &&
+	new DragEvent('drop') instanceof MouseEvent);
+var seen = [];
+src.addEventListener('dragstart', function (e) {
+	seen.push('dragstart');
+	e.dataTransfer.setData('text/plain', 'hello');
+	e.dataTransfer.effectAllowed = 'move';
+});
+src.addEventListener('drag', function () { if (seen.indexOf('drag') < 0) seen.push('drag'); });
+dst.addEventListener('dragenter', function (e) { seen.push('dragenter'); dst.className = 'over'; });
+dst.addEventListener('dragover', function (e) {
+	if (seen.indexOf('dragover') < 0) seen.push('dragover');
+	e.preventDefault();
+	check('dragover protected', e.dataTransfer.getData('text/plain') === '' &&
+		e.dataTransfer.types.indexOf('text/plain') === 0);
+	e.dataTransfer.dropEffect = 'move';
+});
+dst.addEventListener('dragleave', function () { seen.push('dragleave'); });
+dst.addEventListener('drop', function (e) {
+	seen.push('drop');
+	e.preventDefault();
+	check('drop data', e.dataTransfer.getData('text') === 'hello');
+	check('drop coords', e.clientX >= 300 && e.clientX <= 460);
+	dst.textContent = 'dropped: ' + e.dataTransfer.getData('text');
+});
+src.addEventListener('dragend', function (e) {
+	seen.push('dragend');
+	log('events ' + seen.join(','));
+	check('sequence', seen.join(',') === 'dragstart,drag,dragenter,dragover,drop,dragend');
+	check('dropEffect', e.dataTransfer.dropEffect === 'move');
+	for (var i = 0; i < 8; i++) console.error('B2 pad ' + new Array(1500).join('x'));
+});
+log('ready');
+</script>
+</body></html>

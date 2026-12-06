@@ -1,0 +1,10 @@
+LIBRARY LBMPEG2
+EXPORTS
+	nsmpeg2_version
+	nsmpeg2_new
+	nsmpeg2_free
+	nsmpeg2_reset
+	nsmpeg2_tag
+	nsmpeg2_feed
+	nsmpeg2_flush
+	nsmpeg2_run

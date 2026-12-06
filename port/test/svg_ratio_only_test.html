@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SVG images with only a viewBox</title>
+<style>
+.cb { width: 200px; background: #ddd; margin: 4px 0; }
+.tile { display: inline-block; width: 40px; background: #ddd; margin-right: 4px; }
+img { vertical-align: top; }
+</style></head>
+<body>
+<p>An SVG with a viewBox and no width or height has only an aspect ratio:
+in an &lt;img&gt; with no size it fills its containing block's width. Expected:
+1) a 200x100 orange box; 2) three 40x40 boxes; 3) a 30x30 box (the SVG says
+width="30" height="30").</p>
+<div class="cb" id="a"></div>
+<div id="b"></div>
+<div id="c"></div>
+<pre id="out"></pre>
+<script>
+function svg(attrs, vb) {
+	return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" ' + attrs + ' viewBox="' + vb + '"><rect width="100%" height="100%" fill="orange"/></svg>');
+}
+document.getElementById('a').innerHTML = '<img src="' + svg('', '0 0 100 50') + '">';
+document.getElementById('b').innerHTML = [1, 2, 3].map(function () {
+	return '<span class="tile"><img src="' + svg('', '0 0 100 100') + '" style="display:block"></span>';
+}).join('');
+document.getElementById('c').innerHTML = '<img src="' + svg('width="30" height="30"', '0 0 100 100') + '">';
+window.addEventListener('load', function () {
+	setTimeout(function () {
+		var r = [];
+		['#a img', '#b img', '#c img'].forEach(function (q) {
+			var b = document.querySelector(q).getBoundingClientRect();
+			r.push(q + ' ' + Math.round(b.width) + 'x' + Math.round(b.height));
+		});
+		document.getElementById('out').textContent = r.join('\n');
+		console.error('SVGR ' + r.join(', '));
+	}, 300);
+});
+</script></body></html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'">
+<title>csp meta</title>
+</head><body>
+<script>
+/* html5test's CSP 1.0 check (prefix "CM "): the meta policy allows inline
+ * script but not eval */
+var passed = false;
+try { eval('true'); } catch (e) { passed = e instanceof EvalError; }
+console.error('CM ' + (passed ? 'ok   ' : 'FAIL ') + 'meta policy refuses eval');
+console.error('CM done');
+for (var i = 0; i < 8; i++) console.error('CM pad ' + new Array(1500).join('x'));
+</script>
+</body></html>

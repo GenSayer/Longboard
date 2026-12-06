@@ -1,0 +1,14 @@
+LIBRARY LBVIDEO
+EXPORTS
+	nsvideo_version
+	nsvideo_formats
+	nsvideo_sniff
+	nsvideo_open
+	nsvideo_get_info
+	nsvideo_next_frame
+	nsvideo_frame_pixels
+	nsvideo_read_audio
+	nsvideo_seek
+	nsvideo_seek_audio
+	nsvideo_close
+	nsvideo_probe

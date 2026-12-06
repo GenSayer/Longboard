@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>video formats</title>
+<!-- legacy-Windows port: one muted, looping, autoplaying <video> per
+     format lbvideo.dll decodes (MPEG-1, Theora, VP8, VP9, AV1 in WebM and
+     MP4); a screenshot after a few seconds shows each one's picture, and
+     the text reports each one's time, which moves while it plays. -->
+<style>
+video { border: 1px solid #888; margin: 2px; }
+td { font: 12px sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<table><tr>
+<td><video autoplay muted loop src="media/video/mpeg1.mpg"></video><br>MPEG-1</td>
+<td><video autoplay muted loop src="media/video/mpeg2.mpg"></video><br>MPEG-2</td>
+<td><video autoplay muted loop src="media/video/theora.ogv"></video><br>Theora</td>
+<td><video autoplay muted loop src="media/video/vp8.webm"></video><br>VP8</td>
+</tr><tr>
+<td><video autoplay muted loop src="media/video/vp9.webm"></video><br>VP9</td>
+<td><video autoplay muted loop src="media/video/av1.webm"></video><br>AV1 WebM</td>
+<td><video autoplay muted loop src="media/video/av1.mp4"></video><br>AV1 MP4</td>
+</tr></table>
+<pre id="out">...</pre>
+<script>
+/* shown live (every 0.5 s for 60 s): a slow machine starts the videos
+ * one after another, later than a fixed snapshot would catch */
+var ticks = 0;
+function show() {
+	var v = document.getElementsByTagName('video'), t = [], i;
+	for (i = 0; i < v.length; i++)
+		t.push(v[i].currentSrc.replace(/.*\//, '') + ' paused ' + v[i].paused +
+			' t ' + (Math.round(v[i].currentTime * 10) / 10) +
+			' size ' + v[i].videoWidth + 'x' + v[i].videoHeight +
+			(v[i].error ? ' error ' + v[i].error.code : ''));
+	document.getElementById('out').textContent = t.join('\n');
+	if (++ticks < 120)
+		setTimeout(show, 500);
+}
+setTimeout(show, 500);
+</script>
+</body>
+</html>

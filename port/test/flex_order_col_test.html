@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><title>Flex order in a column</title>
+<style>
+body { font: 14px sans-serif; margin: 16px; }
+.c { display: flex; flex-direction: column; width: 300px; border: 1px solid #999; margin-bottom: 12px; }
+.c > div { padding: 6px; }
+.t { order: 2; flex: 1 0 auto; background: #cde; }
+.i { flex: none; background: #fc9; }
+.r { display: flex; width: 300px; border: 1px solid #999; }
+.r > div { padding: 6px; }
+</style></head>
+<body>
+<p>Each box: orange (picture) first, blue (text, order 2) after it.</p>
+<div class="c"><div class="t">1 text, order 2</div><div class="i">1 picture</div></div>
+<div class="c" style="height:200px"><div class="t">2 text, order 2, column with a height</div><div class="i">2 picture</div></div>
+<div class="r"><div class="t">3 row: text, order 2</div><div class="i">3 picture</div></div>
+<p>4, a control: picture first in the source, no order; the text fills the rest.</p>
+<div class="r"><div class="i">4 picture</div><div style="flex:1 0 auto;background:#cde">4 row: text</div></div>
+</body></html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>final touches checks</title>
+<style>
+#d1:defined { color: rgb(0, 128, 0); }
+#a1[data-x="HELLO" i] { color: rgb(0, 128, 0); }
+#a2[data-x="HELLO"] { color: rgb(0, 128, 0); }
+#n1:not(.a, .b) { color: rgb(0, 128, 0); }
+#n2:not(.a, .b) { color: rgb(0, 128, 0); }
+#bs { white-space: break-spaces; }
+@keyframes fin { from { opacity: 0; } to { opacity: 1; } }
+#an1 { opacity: 0; animation: fin 1s forwards; }
+#an2 { opacity: 0; animation: none; }
+#an3 { opacity: 0; animation-name: fin; }
+</style>
+<script>
+var loads = 0, dcl = 0, wonload = 0;
+document.addEventListener('DOMContentLoaded', function () { dcl++; });
+window.addEventListener('load', function () { loads++; });
+window.onload = function () { wonload++; };
+</script>
+</head><body>
+<div id="d1">defined</div>
+<div id="a1" data-x="hello">attr i</div>
+<div id="a2" data-x="hello">attr case</div>
+<div id="n1" class="c">not list</div>
+<div id="n2" class="b">not list 2</div>
+<div id="an1">fade in</div><div id="an2">hidden</div><div id="an3">fade in 2</div>
+<div id="bs">a   b</div>
+<img src="nonexistent_1.png"><img src="nonexistent_2.png">
+<pre id="out"></pre>
+<script>
+var R = [];
+function t(name, got, want) {
+	R.push((got === want ? 'PASS ' : 'FAIL ') + name + (got === want ? '' : ' got ' + got + ' want ' + want));
+}
+function col(id) { return getComputedStyle(document.getElementById(id)).getPropertyValue('color'); }
+t('String(NaN)', String(NaN), 'NaN');
+t('String(1/0)', String(1 / 0), 'Infinity');
+t('String(-1/0)', String(-1 / 0), '-Infinity');
+t('(1/0).toFixed(2)', (1 / 0).toFixed(2), 'Infinity');
+t('NaN.toFixed(1)', NaN.toFixed(1), 'NaN');
+t('Number("Infinity")', Number('Infinity'), Infinity);
+t('parseFloat("-Infinity")', parseFloat('-Infinity'), -Infinity);
+t('isNaN(parseInt("x"))', isNaN(parseInt('x')), true);
+t('JSON NaN', JSON.stringify([NaN, Infinity]), '[null,null]');
+t('Math.max()', Math.max(), -Infinity);
+t('1/0 + ""', 1 / 0 + '', 'Infinity');
+t('(NaN).toString(16)', (NaN).toString(16), 'NaN');
+t('Infinity.toPrecision(3)', Infinity.toPrecision(3), 'Infinity');
+t('1e400', 1e400, Infinity);
+t('Number.MAX_VALUE*2', Number.MAX_VALUE * 2, Infinity);
+var d = document.createElement('div'); d.style.width = '10px';
+t('style width NaN ignored', (d.style.width = 'NaNpx', d.style.width), '10px');
+t('tabIndex = NaN', (d.tabIndex = NaN, d.tabIndex), 0);
+t('Date(NaN)', String(new Date(NaN)), 'Invalid Date');
+t('localeString Infinity', (Infinity).toLocaleString(), '∞');
+var ae = 'none';
+try { document.body.appendChild(5); } catch (e) { ae = e.name; }
+t('appendChild(5) TypeError', ae, 'TypeError');
+ae = 'none';
+try { document.body.insertBefore(null, null); } catch (e) { ae = e.name; }
+t('insertBefore(null) TypeError', ae, 'TypeError');
+var x = new XMLHttpRequest(); x.open('GET', 'final_wins.html');
+var thr = 'none';
+try { x.setRequestHeader('X-HTTP-Method-Override', 'TRACE'); } catch (e) { thr = e.name; }
+t('override header silently dropped', thr, 'none');
+setTimeout(function () {
+	t(':defined', col('d1'), 'rgb(0, 128, 0)');
+	t('[attr i]', col('a1'), 'rgb(0, 128, 0)');
+	t('[attr] case', col('a2') !== 'rgb(0, 128, 0)', true);
+	t(':not(list) unmatched', col('n1'), 'rgb(0, 128, 0)');
+	t(':not(list) matched', col('n2') !== 'rgb(0, 128, 0)', true);
+	t('break-spaces', getComputedStyle(document.getElementById('bs')).getPropertyValue('white-space'), 'break-spaces');
+	function op(id) { return getComputedStyle(document.getElementById(id)).getPropertyValue('opacity'); }
+	t('animated opacity 0 shown', op('an1'), '1');
+	t('animation none stays 0', op('an2'), '0');
+	t('animation-name shown', op('an3'), '1');
+	t('DOMContentLoaded once', dcl, 1);
+	t('load once', loads, 1);
+	t('window.onload once', wonload, 1);
+	document.getElementById('out').textContent = R.join('\n');
+}, 1000);
+</script>
+</body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>XPath</title></head>
+<body>
+<div id="r">
+<ul id="l"><li class="a">one</li><li>two</li><li class="a">three</li></ul>
+<p lang="en-GB">Para <b>bold</b> <button hx-on:click="x()">b1</button></p>
+<span data-hx-on-load="y()">s</span><!-- c -->
+</div>
+<pre id="o">running</pre>
+<script>
+var out = [], ok = true;
+function chk(name, got, want) {
+	var pass = got === want;
+	if (!pass) ok = false;
+	out.push((pass ? 'ok   ' : 'FAIL ') + name + ' = ' + JSON.stringify(got) +
+		(pass ? '' : ' (want ' + JSON.stringify(want) + ')'));
+}
+function snap(x, ctx) {
+	var r = document.evaluate(x, ctx || document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null), a = [], i;
+	for (i = 0; i < r.snapshotLength; i++) {
+		var n = r.snapshotItem(i);
+		a.push(n.nodeType === 1 ? n.localName + (n.id ? '#' + n.id : '') :
+			n.nodeType === 2 ? '@' + n.name : n.nodeType === 3 ? '"' + n.data + '"' : '#' + n.nodeType);
+	}
+	return a.join(',');
+}
+try {
+	chk('typeof', typeof XPathEvaluator + ' ' + typeof document.evaluate, 'function function');
+	chk('count li', document.evaluate('count(//li)', document, null, XPathResult.NUMBER_TYPE, null).numberValue, 3);
+	chk('li.a', snap('//li[@class="a"]'), 'li,li');
+	chk('li[2]', snap('//ul/li[2]/text()'), '"two"');
+	chk('last', snap('//li[last()]/text()'), '"three"');
+	chk('position', snap('//li[position() > 1]/text()'), '"two","three"');
+	chk('string', document.evaluate('string(//li[1])', document, null, XPathResult.STRING_TYPE, null).stringValue, 'one');
+	chk('union', snap('//b | //ul'), 'ul#l,b');
+	chk('ancestor', snap('//b/ancestor::*'), 'html,body,div#r,p');
+	chk('ancestor[1]', snap('//b/ancestor::*[1]'), 'p');
+	chk('preceding-sib', snap('//li[3]/preceding-sibling::li[1]/text()'), '"two"');
+	chk('following', snap('//b/following::*'), 'button,span,pre#o,script');
+	chk('attr', snap('//p/@lang'), '@lang');
+	chk('lang()', snap('//b[lang("en")]'), 'b');
+	chk('comment', snap('//comment()'), '#8');
+	chk('contains', snap('//li[contains(., "hr")]/text()'), '"three"');
+	chk('normalize', document.evaluate('normalize-space("  a  b ")', document, null, 2, null).stringValue, 'a b');
+	chk('translate', document.evaluate('translate("abc","abc","AB")', document, null, 2, null).stringValue, 'AB');
+	chk('substring', document.evaluate('substring("12345", 1.5, 2.6)', document, null, 2, null).stringValue, '234');
+	chk('arith', document.evaluate('7 mod 3 + 6 div 4 * 2 - -1', document, null, 1, null).numberValue, 5);
+	chk('bool', document.evaluate('//li = "two" and not(//li = "four")', document, null, 3, null).booleanValue, true);
+	chk('relative', snap('li[1]', document.getElementById('l')), 'li');
+	chk('dotdot', snap('../@id', document.getElementById('l')), '@id');
+	chk('id()', snap('id("l")/li[3]/text()'), '"three"');
+	chk('first', document.evaluate('//li', document, null, 9, null).singleNodeValue.textContent, 'one');
+	var it = document.evaluate('//li/text()', document, null, XPathResult.ORDERED_NODE_ITERATOR_TYPE, null), s = '', n;
+	while ((n = it.iterateNext())) s += n.data;
+	chk('iterator', s, 'onetwothree');
+	/* htmx 2's query for hx-on attributes */
+	var q = new XPathEvaluator().createExpression('.//*[@*[ starts-with(name(), "hx-on:") or starts-with(name(), "data-hx-on:") or starts-with(name(), "hx-on-") or starts-with(name(), "data-hx-on-") ]]');
+	var iter = q.evaluate(document.getElementById('r')), els = [];
+	while ((n = iter.iterateNext())) els.push(n.localName);
+	chk('htmx hx-on', els.join(','), 'button,span');
+	var err = '';
+	try { document.evaluate('//li[', document, null, 0, null); } catch (e) { err = e.name; }
+	chk('syntax error', err, 'SyntaxError');
+	var idle = '';
+	requestIdleCallback(function (d) {
+		idle = typeof d.timeRemaining() + ':' + (d.timeRemaining() <= 50) + ':' + d.didTimeout;
+		chk('idle deadline', idle, 'number:true:false');
+		document.getElementById('o').textContent = out.join('\n') + '\n' + (ok ? 'PASS xpath' : 'FAIL xpath');
+	});
+} catch (e) {
+	document.getElementById('o').textContent = out.join('\n') + '\nFAIL exception ' + e;
+}
+</script>
+</body></html>

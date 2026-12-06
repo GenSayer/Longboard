@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><title>canvas</title>
+<style>body { margin: 0; font: 14px sans-serif; } canvas { border: 1px solid #888; }</style>
+</head>
+<body>
+<canvas id="c" width="300" height="200"></canvas>
+<canvas id="d" width="300" height="200"></canvas>
+<pre id="out"></pre>
+<script>
+/* Canvas 2D: pixels checked through getImageData.  Lines start "C ". */
+var out = document.getElementById('out');
+function log(s) { out.textContent += s + '\n'; console.error('C ' + s); }
+function check(n, ok, extra) { log((ok ? 'ok   ' : 'FAIL ') + n + (extra !== undefined ? ' ' + extra : '')); }
+var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+function px(x, y) { return Array.prototype.slice.call(ctx.getImageData(x, y, 1, 1).data); }
+function near(a, b, tol) {
+	for (var i = 0; i < 4; i++) if (Math.abs(a[i] - b[i]) > (tol || 2)) return false;
+	return true;
+}
+try {
+	check('context', ctx instanceof CanvasRenderingContext2D && ctx.canvas === cv &&
+		cv.getContext('2d') === ctx && cv.getContext('webgl') === null);
+	ctx.fillStyle = 'red';
+	check('fillStyle red', ctx.fillStyle === '#ff0000', ctx.fillStyle);
+	ctx.fillStyle = 'rgba(0,0,255,0.5)';
+	check('fillStyle rgba', ctx.fillStyle === 'rgba(0, 0, 255, 0.5)', ctx.fillStyle);
+	ctx.fillStyle = 'not a colour';
+	check('bad colour ignored', ctx.fillStyle === 'rgba(0, 0, 255, 0.5)');
+	ctx.fillStyle = '#f00';
+	ctx.fillRect(10, 10, 50, 50);
+	check('fillRect', near(px(30, 30), [255, 0, 0, 255]) && near(px(5, 5), [0, 0, 0, 0]), px(30, 30));
+	ctx.globalAlpha = 0.5;
+	ctx.fillStyle = 'blue';
+	ctx.fillRect(40, 40, 40, 40);
+	check('globalAlpha over', near(px(45, 45), [128, 0, 127, 255], 3) &&
+		near(px(70, 70), [0, 0, 255, 128], 3), px(45, 45) + ' / ' + px(70, 70));
+	ctx.globalAlpha = 1;
+	ctx.fillStyle = '#00ff00';
+	ctx.beginPath();
+	ctx.arc(150, 50, 30, 0, Math.PI * 2);
+	ctx.fill();
+	var edge = px(179, 50);
+	check('arc fill', near(px(150, 50), [0, 255, 0, 255]) && edge[3] > 0 && edge[3] < 255 &&
+		px(182, 50)[3] === 0, px(179, 50));
+	/* where arcs go wrong, if they do: the path itself, part arcs,
+	 * anticlockwise, ellipse, a plain slanted polygon */
+	check('arc in path', (ctx.beginPath(), ctx.arc(150, 50, 30, 0, Math.PI * 2),
+		ctx.isPointInPath(150, 50)) && !ctx.isPointInPath(150, 85));
+	check('half arc in path', (ctx.beginPath(), ctx.arc(150, 50, 30, 0, Math.PI),
+		ctx.isPointInPath(150, 60)) && !ctx.isPointInPath(150, 40));
+	check('arc ccw in path', (ctx.beginPath(), ctx.arc(150, 50, 30, 0, Math.PI, true),
+		ctx.isPointInPath(150, 40)) && !ctx.isPointInPath(150, 60));
+	check('ellipse in path', (ctx.beginPath(), ctx.ellipse(150, 50, 30, 10, 0, 0, Math.PI * 2),
+		ctx.isPointInPath(170, 50)) && !ctx.isPointInPath(150, 70));
+	check('triangle in path', (ctx.beginPath(), ctx.moveTo(100, 10), ctx.lineTo(140, 90),
+		ctx.lineTo(60, 90), ctx.closePath(), ctx.isPointInPath(100, 60)) &&
+		!ctx.isPointInPath(70, 20));
+	ctx.strokeStyle = 'black';
+	ctx.lineWidth = 10;
+	ctx.beginPath(); ctx.moveTo(10, 100); ctx.lineTo(190, 100); ctx.stroke();
+	check('stroke', near(px(100, 100), [0, 0, 0, 255]) && px(100, 108)[3] === 0 && near(px(100, 104), [0, 0, 0, 255]));
+	check('isPointInPath', (ctx.beginPath(), ctx.rect(200, 10, 20, 20), ctx.isPointInPath(210, 20)) &&
+		!ctx.isPointInPath(195, 20));
+	check('isPointInStroke', (ctx.lineWidth = 4, ctx.isPointInStroke(200, 20)) && !ctx.isPointInStroke(210, 20));
+	var gr = ctx.createLinearGradient(10, 0, 110, 0);
+	gr.addColorStop(0, 'black'); gr.addColorStop(1, 'white');
+	ctx.fillStyle = gr;
+	ctx.fillRect(10, 120, 100, 20);
+	var g1 = px(20, 130), g2 = px(100, 130);
+	check('linear gradient', g1[0] < 40 && g2[0] > 210 && g1[3] === 255, g1 + ' / ' + g2);
+	try { gr.addColorStop(2, 'red'); check('addColorStop range', false); }
+	catch (e) { check('addColorStop range', e.name === 'IndexSizeError'); }
+	ctx.save();
+	ctx.beginPath(); ctx.rect(120, 120, 30, 30); ctx.clip();
+	ctx.fillStyle = 'purple';
+	ctx.fillRect(100, 100, 100, 100);
+	ctx.restore();
+	check('clip', near(px(130, 130), [128, 0, 128, 255]) && px(160, 160)[3] === 0, px(160, 160));
+	ctx.globalCompositeOperation = 'destination-out';
+	ctx.fillRect(10, 10, 10, 10);
+	ctx.globalCompositeOperation = 'source-over';
+	check('destination-out', px(15, 15)[3] === 0 && near(px(25, 25), [255, 0, 0, 255]));
+	ctx.globalCompositeOperation = 'multiply';
+	check('blend mode accepted', ctx.globalCompositeOperation === 'multiply');
+	ctx.globalCompositeOperation = 'bogus';
+	check('bad mode ignored', ctx.globalCompositeOperation === 'multiply');
+	ctx.globalCompositeOperation = 'source-over';
+	var id = ctx.createImageData(2, 2);
+	for (var i = 0; i < 16; i++) id.data[i] = [10, 20, 30, 255][i % 4];
+	ctx.putImageData(id, 250, 150);
+	check('put/getImageData', near(px(251, 151), [10, 20, 30, 255], 0), px(251, 151));
+	ctx.font = 'bold 20px serif';
+	check('font', ctx.font === 'bold 20px serif', ctx.font);
+	ctx.fillStyle = 'black';
+	ctx.fillText('Hello', 160, 180);
+	var ink = 0, td = ctx.getImageData(160, 160, 60, 25).data;
+	for (i = 3; i < td.length; i += 4) if (td[i] > 0) ink++;
+	check('fillText draws', ink > 30, ink);
+	var tm = ctx.measureText('Hello');
+	check('measureText', tm.width > 30 && tm.width < 80 && tm instanceof TextMetrics, tm.width);
+	ctx.setLineDash([5, 5]);
+	check('lineDash', ctx.getLineDash().join() === '5,5');
+	ctx.setLineDash([]);
+	var p = new Path2D('M230 120 h 40 v 40 h -40 Z');
+	ctx.fillStyle = 'orange';
+	ctx.fill(p);
+	check('Path2D svg', ctx.isPointInPath(p, 250, 140) && near(px(250, 140), [255, 165, 0, 255]), px(250, 140));
+	ctx.setTransform(2, 0, 0, 2, 0, 0);
+	var m = ctx.getTransform();
+	check('transform', m.a === 2 && m.d === 2);
+	ctx.resetTransform();
+	var url = cv.toDataURL();
+	check('toDataURL png', url.indexOf('data:image/png;base64,iVBORw0KGgo') === 0, url.length);
+	/* the second canvas: drawImage of the first, scaled, and a pattern */
+	var d = document.getElementById('d').getContext('2d');
+	d.drawImage(cv, 0, 0, 150, 100);
+	var q = Array.prototype.slice.call(d.getImageData(15, 15, 1, 1).data);
+	check('drawImage scaled', near(q, [255, 0, 0, 255], 8), q);
+	d.fillStyle = d.createPattern(cv, 'repeat');
+	d.fillRect(160, 0, 140, 200);
+	q = Array.prototype.slice.call(d.getImageData(165, 50, 1, 1).data);
+	check('pattern', near(q, [0, 255, 0, 255], 2), q);
+	var rg = d.createRadialGradient(80, 150, 5, 80, 150, 45);
+	rg.addColorStop(0, 'yellow'); rg.addColorStop(1, 'rgba(0,0,255,0)');
+	d.fillStyle = rg;
+	d.fillRect(30, 105, 100, 90);
+	q = Array.prototype.slice.call(d.getImageData(80, 150, 1, 1).data);
+	check('radial gradient', near(q, [255, 255, 0, 255], 4), q);
+	cv.width = 300;
+	check('resize clears', px(30, 30)[3] === 0 && ctx.fillStyle === '#000000');
+	ctx.fillStyle = '#f00'; ctx.fillRect(10, 10, 50, 50);
+	ctx.fillStyle = '#00ff00'; ctx.beginPath(); ctx.arc(150, 50, 30, 0, 7); ctx.fill();
+	ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'navy';
+	ctx.beginPath(); ctx.moveTo(20, 180); ctx.lineTo(80, 120); ctx.lineTo(140, 180); ctx.stroke();
+	ctx.font = '24px sans-serif'; ctx.fillStyle = 'black'; ctx.fillText('Canvas 2D', 160, 180);
+} catch (e) {
+	log('FAIL exception ' + e + ' ' + e.stack);
+}
+log('done');
+for (var k = 0; k < 8; k++) console.error('C pad ' + new Array(1500).join('x'));
+</script>
+</body></html>

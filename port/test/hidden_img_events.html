@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><title>hidden img events</title>
+<style>.display-none { display: none }</style></head><body>
+<div id="hid" class="display-none"></div>
+<p id="out">running</p>
+<script>
+/* Images made by script and put in a display:none element (the SSL Labs
+ * client test probes each protocol this way) must still be fetched and
+ * fire load or error.  Expect: "a load, b error, c load, d error". */
+var res = {}, names = ['a', 'b', 'c', 'd'];
+function note(n, what) {
+	res[n] = what;
+	var s = [], i;
+	for (i = 0; i < names.length; i++)
+		if (res[names[i]]) s.push(names[i] + ' ' + res[names[i]]);
+	document.getElementById('out').textContent = s.join(', ');
+}
+function probe(n, src, setFirst) {
+	var img = document.createElement('img');
+	img.addEventListener('load', function () { note(n, 'load'); });
+	img.addEventListener('error', function () { note(n, 'error'); });
+	if (setFirst) img.src = src;
+	document.getElementById('hid').appendChild(img);
+	if (!setFirst) img.src = src;
+}
+var t = Date.now();
+probe('a', 'fit_test.png?t=' + t, false);
+probe('b', 'http://127.0.0.1:1/x.png?t=' + t, false);
+probe('c', 'fit_test.png?u=' + t, true);
+probe('d', 'no_such_image.png?t=' + t, true);
+</script></body></html>

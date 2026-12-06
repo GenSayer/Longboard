@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>webfont_weights.html</title>
+<!-- Windows 9x web font diagnosis: which weights draw, with and without web fonts loaded; html5test.woff is not in the repository (unknown licence; copy it from html5test.com into webfont/), League Gothic is OFL (webfont/OFL.txt) -->
+<style>
+@font-face { font-family: 'html5test'; src: url('webfont/html5test.woff') format('woff'); }
+@font-face { font-family: 'League Gothic'; src: url('webfont/leaguegothic-regular-webfont.woff') format('woff'); }
+body { font-family: Arial, sans-serif; font-size: 18px; } p { margin: 4px 0; }
+.ic { font-family: html5test; }
+</style></head><body>
+<h3>web fonts loaded</h3>
+<p style="font-weight:100">Arial weight 100: The quick brown fox 0123</p>
+<p style="font-weight:200">Arial weight 200: The quick brown fox 0123</p>
+<p style="font-weight:300">Arial weight 300: The quick brown fox 0123</p>
+<p style="font-weight:400">Arial weight 400: The quick brown fox 0123</p>
+<p style="font-weight:500">Arial weight 500: The quick brown fox 0123</p>
+<p style="font-weight:600">Arial weight 600: The quick brown fox 0123</p>
+<p style="font-weight:700">Arial weight 700: The quick brown fox 0123</p>
+<p style="font-weight:800">Arial weight 800: The quick brown fox 0123</p>
+<p style="font-weight:900">Arial weight 900: The quick brown fox 0123</p>
+<p style="font-family: 'HelveticaNeue-Light', 'Helvetica Neue Light', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 200">html5test family list, weight 200</p>
+<p style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 200">Helvetica Neue list, weight 200</p>
+<p style="font-family: Arial; font-weight: 200"><span class="ic">&#xe000;</span> text after an icon, weight 200</p>
+</body></html>

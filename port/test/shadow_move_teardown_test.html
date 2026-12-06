@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Leaving a page whose image moved into a shadow root</title></head>
+<body>
+<p>An image with a usemap is moved into a shadow root and its area
+focused (wpt dom/nodes/moveBefore/moveBefore-img-usemap-crash.html), then
+the page is left. Passes when the browser does not crash and shows
+about:blank.</p>
+<img usemap="#m" width="100" height="100" style="display: block" src="data:image/gif;base64,R0lGODlhAQABAIAAAAD/AP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==">
+<map name="m"><area shape="rect" coords="0,0,100,100" href="#a"></map>
+<div id="host"></div>
+<script>
+var r = document.getElementById('host').attachShadow({ mode: 'open' });
+(r.moveBefore || r.insertBefore).call(r, document.querySelector('img'), null);
+document.querySelector('area').focus();
+setTimeout(function () { location.href = 'about:blank'; }, 800);
+</script></body></html>

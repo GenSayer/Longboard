@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>offset probe</title>
+<style>
+.f { display: flex; flex-direction: column; flex-wrap: wrap; width: 200px; height: 10px; margin-bottom: 2px; background: lightgray; }
+.b { display: block; width: 200px; height: 10px; margin-bottom: 2px; background: silver; }
+.a { width: 10px; height: 10px; flex: none; background: lightgreen; }
+#out { font: 12px monospace; white-space: pre; }
+</style>
+</head>
+<body>
+<!-- whitespace inside the flex containers, as in wpt's align-content tests -->
+<div class="f" id="f1">
+  <div class="a" id="a1"></div>
+</div>
+<div class="f" id="f2">
+  <div class="a" id="a2"></div>
+  <div class="a" id="a3" style="width:auto"><div style="width:30px;height:5px;background:purple"></div></div>
+</div>
+<div class="b" id="b1"><div class="a" id="c1"></div></div>
+<div class="b" id="b2"><div class="a" id="c2"></div></div>
+<div id="out"></div>
+<script>
+function dump() {
+	{
+		var ids = ['f1', 'a1', 'f2', 'a2', 'a3', 'b1', 'c1', 'b2', 'c2'], s = '', i, e;
+		for (i = 0; i < ids.length; i++) {
+			e = document.getElementById(ids[i]);
+			s += ids[i] + ' offsetTop=' + e.offsetTop + ' rect.top=' + e.getBoundingClientRect().top +
+				' h=' + e.offsetHeight + ' parent=' + (e.offsetParent ? e.offsetParent.tagName : 'null') + '\n';
+		}
+		document.getElementById('out').textContent += s + '--\n';
+	}
+}
+window.addEventListener('load', function () { dump(); setTimeout(dump, 300); });
+</script>
+</body>
+</html>

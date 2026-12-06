@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebAssembly timeout test</title>
+</head>
+<body>
+<h1>WebAssembly runaway loop</h1>
+<p>The script below calls a WebAssembly function that loops forever. The
+script_timeout deadline (Choices, seconds) has to stop it: the page then
+says "stopped", the browser stays usable, and a later script still runs.
+With WebAssembly off (Options &gt; General) it says "no WebAssembly".</p>
+<div id="out">running</div>
+<script>
+var out = document.getElementById('out');
+if (typeof WebAssembly !== 'object') {
+	out.textContent = 'no WebAssembly';
+} else {
+	/* (module (func (export "spin") (loop (br 0)))) */
+	var m = new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0,
+		1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 7, 8, 1, 4, 115, 112, 105, 110, 0, 0,
+		10, 9, 1, 7, 0, 3, 64, 12, 0, 11, 11]));
+	var e = new WebAssembly.Instance(m, {}).exports;
+	out.textContent = 'spinning (should be stopped by the deadline)';
+	try {
+		e.spin();
+		out.textContent = 'FAIL: spin returned';
+	} catch (err) {
+		out.textContent = 'caught ' + err;
+	}
+}
+</script>
+<script>
+if (typeof WebAssembly === 'object') {
+	document.getElementById('out').textContent += ' - stopped, and the next script ran';
+}
+</script>
+</body>
+</html>

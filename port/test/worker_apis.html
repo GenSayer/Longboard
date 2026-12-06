@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>APIs in a worker</title></head>
+<body>
+<pre id="o">running</pre>
+<script>
+var src = [
+	"var out = [];",
+	"function done() { postMessage(out.join('\\n')); }",
+	"out.push('URL ' + new URL('a/b?x=1', 'https://h.example/d/').href);",
+	"out.push('Intl ' + new Intl.NumberFormat('en-US').format(1234567.5));",
+	"out.push('streams ' + (typeof ReadableStream));",
+	"var x = new XMLHttpRequest(); out.push('XHR ' + typeof x.open);",
+	"try { var y = new XMLHttpRequest(); y.open('GET', 'x', false); y.send(); out.push('sync XHR sent'); }",
+	"catch (e) { out.push('sync XHR ' + e.name); }",
+	"var r = indexedDB.open('w', 1);",
+	"r.onupgradeneeded = function () { r.result.createObjectStore('s'); };",
+	"r.onsuccess = function () {",
+	"  var db = r.result, t = db.transaction('s', 'readwrite');",
+	"  t.objectStore('s').put({ a: 42 }, 'k');",
+	"  t.oncomplete = function () {",
+	"    db.transaction('s').objectStore('s').get('k').onsuccess = function (e) {",
+	"      out.push('IndexedDB ' + e.target.result.a); done(); };",
+	"  };",
+	"};",
+	"r.onerror = function () { out.push('IndexedDB error'); done(); };"
+].join('\n');
+var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+w.onmessage = function (e) {
+	var t = e.data, want = ['URL https://h.example/d/a/b?x=1', 'Intl 1,234,567.5',
+		'streams function', 'XHR function', 'sync XHR NetworkError', 'IndexedDB 42'];
+	document.getElementById('o').textContent = t + '\n' +
+		(t === want.join('\n') ? 'PASS worker APIs' : 'FAIL worker APIs');
+};
+w.onerror = function (e) { document.getElementById('o').textContent = 'FAIL worker error ' + e.message; };
+</script>
+</body></html>

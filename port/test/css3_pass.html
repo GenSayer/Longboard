@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><title>css3 pass</title>
+<style>
+#a { text-decoration-line: underline overline; }
+#b { text-decoration: underline red; text-decoration-line: line-through; }
+#c { -webkit-text-decoration-line: underline; }
+#d { font-variant-caps: small-caps; }
+#e { text-decoration-line: none; }
+</style></head><body>
+<p id="a">a</p><p id="b">b</p><p id="c">c</p><p id="d">d</p><p id="e">e</p>
+<pre id="out"></pre>
+<script>
+setTimeout(function () {
+  var r = [], ok = 0, t = 0;
+  function chk(id, prop, want) {
+    var v = getComputedStyle(document.getElementById(id)).getPropertyValue(prop);
+    t++; if (v.indexOf(want) >= 0) ok++;
+    r.push((v.indexOf(want) >= 0 ? 'PASS ' : 'FAIL ') + id + ' ' + prop + ' = ' + v);
+  }
+  chk('a', 'text-decoration', 'underline');
+  chk('b', 'text-decoration', 'line-through');
+  
+  chk('c', 'text-decoration', 'underline');
+  chk('d', 'font-variant', 'small-caps');
+  chk('e', 'text-decoration', 'none');
+  r.push(ok + '/' + t);
+  document.getElementById('out').textContent = r.join('\n');
+}, 300);
+</script></body></html>

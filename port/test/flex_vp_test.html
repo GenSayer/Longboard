@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Flex and viewport test</title>
+<style>
+html { background: #ddeeff; }
+body { font-family: sans-serif; font-size: 13px; margin: 8px; background: #ffffee; }
+.row { display: flex; height: 80px; background: #eee; margin: 6px 0; width: 400px; }
+.row div { background: #9cf; padding: 2px; width: 90px; }
+#a1 { margin-top: auto; margin-bottom: auto; }
+#a2 { margin-top: auto; }
+.wrap { display: inline-block; background: #fc9; }
+.gaps { display: flex; gap: 20px; }
+.gaps span { background: #9cf; padding: 2px; }
+</style>
+</head>
+<body>
+<p>1 the body is pale yellow, the rest of the window pale blue</p>
+<div class="row"><div id="a1">2 centred vertically</div><div id="a2">3 at the bottom</div><div>4 at the top</div></div>
+<div class="wrap"><div class="gaps"><span>5 orange</span><span>wraps</span><span>all three</span></div></div>
+<p>5 the orange box fits its three items and both gaps</p>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>grid stretch probe</title>
+<style>
+.grid { position: relative; display: inline-grid; font: 20px/1 Ahem;
+  background: grey; width: 250px; height: 250px; }
+.a { grid-row: 1; grid-column: 1; background: green; justify-self: stretch;
+  align-self: start; margin-right: 10px; }
+.b { grid-row: 1; grid-column: 2; background: blue; justify-self: start;
+  align-self: stretch; margin-bottom: 20px; }
+.c { grid-row: 2; grid-column: 1; background: yellow; justify-self: start;
+  align-self: start; }
+.d { grid-row: 2; grid-column: 2; background: #f0f; justify-self: stretch;
+  align-self: stretch; margin-right: 20px; margin-bottom: 10px; }
+#out { font: 14px monospace; }
+</style>
+</head>
+<body>
+<p>Wanted: a 0,0 110x20; b 120,0 80x110; c 0,130 80x20; d 120,130 110x110.</p>
+<div class="grid">
+<div class="a">XX X</div><div class="b">XX X</div>
+<div class="c">XX X</div><div class="d">XX X</div>
+</div>
+<div id="out"></div>
+<script>
+onload = function () {
+	var r = [], k = document.querySelectorAll('.grid > div');
+	for (var i = 0; i < k.length; i++)
+		r.push(k[i].className + ' ' + k[i].offsetLeft + ',' +
+			k[i].offsetTop + ' ' + k[i].offsetWidth + 'x' +
+			k[i].offsetHeight);
+	document.getElementById('out').textContent = r.join(' | ');
+};
+</script>
+</body>
+</html>

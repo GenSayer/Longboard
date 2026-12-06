@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><title>::first-line test</title>
+<style>
+body { font: 16px sans-serif; width: 420px; }
+p { margin: 8px 0; }
+.a::first-line { color: green; font-weight: bold; }
+.b::first-line { font-size: 24px; color: green; }
+.c::first-line { color: green; }
+.c em { font-style: italic; }
+.d { color: green; }
+.d::first-line { text-transform: none; }
+div.e::first-line { color: green; }
+.f::first-line { background: #cfc; }
+</style></head><body>
+<p>Below, each paragraph's first line is green (or pale green behind; not drawn yet); the rest is black.</p>
+<p class="a">First line bold and green, then this text keeps going until it
+wraps onto a second line, which is plain black text again.</p>
+<p class="b">Big green first line, and the text goes on until it wraps
+onto the next line, which is back to sixteen pixels and black.</p>
+<p class="c">Text with <em>an emphasised part that inherits green</em> on the
+first line, then the paragraph wraps and the rest is black as usual here.</p>
+<div class="e"><p>A paragraph inside a div with ::first-line: its first
+line is green too, and the lines after it are black.</p></div>
+<p class="f">A pale green background behind the first line only, and the
+text after the line break has no background at all.</p>
+<p class="d">This paragraph is green throughout: ::first-line changes nothing.</p>
+</body></html>

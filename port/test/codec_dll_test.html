@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Codec DLL test</title>
+<style>
+body { font-family: sans-serif; background: #fff; }
+.cell { display: inline-block; vertical-align: top; margin: 4px; text-align: center; font-size: 12px; }
+.check { background-color: #c00; padding: 4px; }
+img { width: 120px; }
+</style>
+</head>
+<body>
+<h3>Codec DLLs: lbavif.dll, lbjxl.dll, lbwebp.dll</h3>
+<p>One or two images per DLL, opened from this checkout (file: URLs);
+alpha sits on red.  Each format needs its DLL next to netsurf.exe
+(or a static build); without it that row's images are broken and each
+picture element shows its PNG fallback.  Nothing else on the page may
+change.</p>
+
+<p>AVIF:
+<span class="cell"><img src="../../thirdparty/libavif/tests/data/sofa_grid1x5_420.avif"><br>4:2:0</span>
+<span class="cell check"><img src="../../thirdparty/libavif/tests/data/abc_color_irot_alpha_irot.avif"><br>alpha, irot</span>
+<span class="cell"><picture><source srcset="../../thirdparty/libavif/tests/data/paris_icc_exif_xmp.avif" type="image/avif"><img src="../../thirdparty/libpng/contrib/testpngs/rgb-8.png"></picture><br>picture</span>
+</p>
+
+<p>JPEG XL:
+<span class="cell"><img src="jxl/photo_ll.jxl"><br>photo lossless</span>
+<span class="cell check"><img src="jxl/rgb-alpha-8_ll.jxl"><br>alpha</span>
+<span class="cell"><picture><source srcset="jxl/photo_q75p.jxl" type="image/jxl"><img src="../../thirdparty/libpng/contrib/testpngs/rgb-8.png"></picture><br>picture</span>
+</p>
+
+<p>WebP:
+<span class="cell"><img src="webp/rgb-8_q80.webp"><br>lossy</span>
+<span class="cell check"><img src="webp/rgb-alpha-8_q80.webp"><br>alpha</span>
+<span class="cell"><picture><source srcset="webp/rgb-alpha-8_ll.webp" type="image/webp"><img src="../../thirdparty/libpng/contrib/testpngs/rgb-8.png"></picture><br>picture</span>
+</p>
+</body>
+</html>

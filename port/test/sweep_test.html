@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><title>MacSurf sweep test</title>
+<style>
+body { font: 15px sans-serif; margin: 16px; }
+h3 { margin: 10px 0 4px; }
+img { width: 64px; height: 64px; border: 1px solid #999; margin-right: 6px; }
+table.fx { table-layout: fixed; width: 400px; border-collapse: collapse; }
+table.fx td { border: 1px solid #666; overflow: hidden; }
+.row { display: flex; gap: 8px; width: 500px; background: #eee; padding: 4px; }
+.row input { width: 100%; }
+.row button { flex: none; }
+#pad { display: inline-block; padding: 10px 20px; background: #36c; color: #fff; }
+</style></head>
+<body>
+<h3>1. Lazy images: all three should show the NetSurf logo</h3>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="fit_test.png">
+<img data-original="fit_test.png">
+<img src="spacer.gif" data-srcset="fit_test.png 1x">
+control: <img src="fit_test.png">
+
+<h3>2. table-layout: fixed: first column stays 100px despite the long word</h3>
+<table class="fx"><tr><td style="width:100px">Averyveryverylongunbreakablewordindeed</td><td>second</td></tr></table>
+
+<h3>3. Input with width:100% in a flex row is wide, not a sliver</h3>
+<div class="row"><input type="text" value="search"><button>Search</button></div>
+<p>control, auto width:</p>
+<div class="row"><input type="text" value="search" style="width:auto"><button>Search</button></div>
+<p>control, divs:</p>
+<div class="row"><div style="width:100%;background:#cdf">div 100%</div><button>Search</button></div>
+
+<h3>4. Mouse and pointer events</h3>
+<div id="pad">Press here</div>
+<p id="ev">events: none</p>
+<script>
+var seen = [];
+['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (t) {
+	document.getElementById('pad').addEventListener(t, function (e) {
+		seen.push(t + (e instanceof MouseEvent ? '' : '(!Mouse)') +
+			(t.indexOf('pointer') === 0 ? '/' + e.pointerType : ''));
+		document.getElementById('ev').textContent = 'events: ' + seen.join(', ');
+	});
+});
+</script>
+</body></html>

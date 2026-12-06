@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Audio playback test</title>
+<style>
+body { font-family: sans-serif; }
+td, th { border: 1px solid #999; padding: 2px 6px; }
+table { border-collapse: collapse; }
+</style>
+</head>
+<body>
+<h1>Audio playback test</h1>
+<p>NetSurf legacy-Windows port: the &lt;audio&gt; element and HTMLMediaElement.
+The automatic run plays each file muted (allowed without
+a click) for a second and checks the events, duration and position; the
+buttons play with sound (a click counts as the user's permission).</p>
+
+<table id="t">
+<tr><th>File</th><th>canPlayType</th><th>Duration</th><th>Result</th><th>Play</th></tr>
+</table>
+<p id="extra"></p>
+<pre id="log"></pre>
+
+<script>
+var files = [
+	['media/src.wav', 'audio/wav', 4],
+	['media/s16.flac', 'audio/flac', 4],
+	['media/s128.mp3', 'audio/mpeg', 4],
+	['media/s192.mp2', 'audio/mpeg', 4.0229],
+	['media/ffvorbis.ogg', 'audio/ogg; codecs="vorbis"', 3.9779],
+	['media/s64.opus', 'audio/ogg; codecs="opus"', 4],
+	['media/surround51.opus', 'audio/ogg; codecs=opus', 2]
+];
+/* AAC only in builds that can play it (build.cmd aac, through the system's decoder; never the
+ * official binaries).  ADTS has no edit list, so its duration includes the
+ * encoder's priming frame: hence the wider tolerance */
+if (document.createElement('audio').canPlayType('audio/mp4; codecs="mp4a.40.2"') != '') {
+	files.push(['media/aac/lc128.aac', 'audio/aac', 4, 0.1]);
+	files.push(['media/aac/lc96.m4a', 'audio/mp4; codecs="mp4a.40.2"', 4]);
+	files.push(['media/aac/mono22k.m4a', 'audio/mp4', 4]);
+	files.push(['media/aac/surround51.m4a', 'audio/mp4', 2]);
+}
+var log = document.getElementById('log');
+function say(s) { log.appendChild(document.createTextNode(s + '\n')); }
+var table = document.getElementById('t');
+var rows = [];
+files.forEach(function (f, i) {
+	var tr = document.createElement('tr'), j, td;
+	for (j = 0; j < 5; j++) { td = document.createElement('td'); tr.appendChild(td); }
+	tr.cells[0].textContent = f[0];
+	var probe = document.createElement('audio');
+	tr.cells[1].textContent = f[1] + ' -> "' + probe.canPlayType(f[1]) + '"';
+	var b = document.createElement('button');
+	b.textContent = 'Play with sound';
+	b.onclick = function () {
+		var a = new Audio(f[0]);
+		a.play().then(function () { say(f[0] + ': playing with sound'); },
+			function (e) { say(f[0] + ': play() rejected: ' + e.name); });
+	};
+	tr.cells[4].appendChild(b);
+	table.appendChild(tr);
+	rows.push(tr);
+});
+
+function runOne(i) {
+	if (i >= files.length) { finish(); return; }
+	var f = files[i], tr = rows[i], a = document.createElement('audio');
+	var seen = [], t0, done = false;
+	['loadstart', 'durationchange', 'loadedmetadata', 'loadeddata', 'canplay',
+		'canplaythrough', 'play', 'playing', 'pause', 'ended', 'error', 'seeked'].forEach(function (ev) {
+		a.addEventListener(ev, function () { if (seen.indexOf(ev) < 0) seen.push(ev); });
+	});
+	a.muted = true;
+	a.src = f[0];
+	a.play().then(function () {
+		t0 = Date.now();
+		setTimeout(function () {
+			var t = a.currentTime;
+			a.pause();
+			var ok = Math.abs(a.duration - f[2]) < (f[3] || 0.05) && t > 0.3 && t < 2.5 &&
+				seen.indexOf('playing') >= 0 && seen.indexOf('loadedmetadata') >= 0;
+			tr.cells[2].textContent = a.duration.toFixed(3);
+			tr.cells[3].textContent = (ok ? 'OK' : 'FAIL') + ' t=' + t.toFixed(2) +
+				' ready=' + a.readyState + ' ' + seen.join(',');
+			done = true;
+			runOne(i + 1);
+		}, 1000);
+	}, function (e) {
+		tr.cells[3].textContent = 'FAIL play() rejected: ' + e.name + ' ' + seen.join(',');
+		runOne(i + 1);
+	});
+}
+
+/* the end of a short file, seeking, an unplayable type and the autoplay
+ * rule */
+function finish() {
+	var out = [], a = new Audio('media/u8mono.wav'), b, c;
+	out.push('Audio constructor: ' + (a instanceof HTMLAudioElement) +
+		' preload=' + a.preload);
+	out.push('canPlayType video/mp4: "' + a.canPlayType('video/mp4') +
+		'", audio/webm: "' + a.canPlayType('audio/webm') + '"');
+	b = document.createElement('audio');
+	b.src = 'media/s64.opus';
+	b.play().then(function () { out.push('unmuted play() without a click: resolved (WRONG)'); },
+		function (e) { out.push('unmuted play() without a click: ' + e.name); });
+	c = document.createElement('audio');
+	c.muted = true;
+	c.src = 'media/mono16k.opus';
+	c.addEventListener('loadedmetadata', function () {
+		c.currentTime = 3.5;
+		c.play();
+	});
+	c.addEventListener('ended', function () {
+		out.push('seek to 3.5 then ended: OK, currentTime=' + c.currentTime.toFixed(2) +
+			' paused=' + c.paused + ' ended=' + c.ended);
+		document.getElementById('extra').textContent = out.join(' | ');
+		say('ALL DONE');
+	});
+	var bad = document.createElement('audio');
+	bad.addEventListener('error', function () {
+		out.push('unplayable file: error code ' + (bad.error && bad.error.code));
+	});
+	bad.src = 'audio_test.html';
+	bad.load();
+}
+runOne(0);
+</script>
+</body>
+</html>

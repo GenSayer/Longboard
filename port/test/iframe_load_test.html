@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><title>iframe load</title></head>
+<body>
+<p>The load event at iframe elements (prefix "IL "): served by port/tools/wsecho.py.</p>
+<script>
+var t0 = Date.now(), log = [], markupLoads = 0;
+function ok(c, msg) { console.error('IL ' + (c ? 'ok   ' : 'FAIL ') + msg); }
+</script>
+<iframe id="m" src="iframe_child.html?n=markup" onload="markupLoads++; log.push('load markup')"></iframe>
+<script>
+window.addEventListener('message', function (e) {
+	var d = e.data;
+	if (d && d.hello) log.push('hello ' + d.hello);
+	if (d && d.echo !== undefined) log.push('echo ' + d.echo);
+});
+var a = document.createElement('iframe'), aLoads = 0, aTarget = null;
+a.onload = function (e) { aLoads++; aTarget = e.target; log.push('load a'); };
+a.src = 'iframe_child.html?n=a';
+document.body.appendChild(a);
+
+var b = document.createElement('iframe'), bLoads = 0;
+b.addEventListener('load', function () {
+	bLoads++;
+	log.push('load b');
+	/* the usual pattern: wait for load, then talk to the frame */
+	b.contentWindow.postMessage('after-load', '*');
+});
+b.src = 'iframe_child.html?n=b';
+document.body.appendChild(b);
+
+var c = document.createElement('iframe'), cLoads = 0;
+c.onload = function () { cLoads++; log.push('load c'); };
+c.src = 'no_such_page.html';
+document.body.appendChild(c);
+
+setTimeout(function () {
+	ok(aLoads === 1, 'onload property fires once (' + aLoads + ')');
+	ok(aTarget === a, 'event target is the iframe');
+	ok(bLoads === 1, 'addEventListener load fires (' + bLoads + ')');
+	ok(markupLoads === 1, 'onload attribute in markup fires (' + markupLoads + ')');
+	ok(cLoads === 1, 'a missing page still fires load (' + cLoads + ')');
+	ok(log.indexOf('hello a') >= 0 && log.indexOf('hello a') < log.indexOf('load a'),
+		'message posted while loading comes before load');
+	ok(log.indexOf('echo after-load') > log.indexOf('load b'), 'post after load reaches the frame');
+	a.src = 'iframe_child.html?n=a2';
+	setTimeout(function () {
+		ok(aLoads === 2, 're-pointed src fires load again (' + aLoads + ')');
+		console.error('IL order: ' + log.join(', '));
+		console.error('IL done after ' + (Date.now() - t0) + ' ms');
+		for (var i = 0; i < 8; i++) console.error('IL pad ' + new Array(1500).join('x'));
+	}, 3000);
+}, 5000);
+</script>
+</body></html>

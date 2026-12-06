@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>video preload</title>
+<style>video { border: 1px solid #888; }</style>
+<!-- legacy-Windows port: the metadata-only preload of <video>
+     (html5_dom.js mProbe, nsvideo_probe).  Serve it
+     over HTTP with a server that does Range requests
+     (port/tools/wsecho.py), as from a file: URL every file is loaded
+     whole.  Each video's length and size come from the start (and, for
+     Ogg, MPEG and MP4s with the index at the end, the end) of its file;
+     the table shows them and the readyState, which stays 1 (metadata)
+     until a video is played.  The clips in media/video are smaller than
+     the probe, so they are whole files: ?dir=D&files=a,b,c lists other
+     files (bigger ones show the head and tail requests in wsecho's
+     log).  ?play then plays each one muted, which fetches the rest, and
+     shows the time reached.  The boxes stay empty until played: only the
+     metadata is fetched, no picture.  The state updates live for 30 s. -->
+</head>
+<body>
+<h1>video preload</h1>
+<script>
+var q = {}, files, dir, i;
+location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+	var p = kv.split('=');
+	if (p[0]) q[p[0]] = decodeURIComponent(p[1] || '');
+});
+dir = q.dir || 'media/video';
+files = q.files ? q.files.split(',') :
+	['vp8.webm', 'vp9.mp4', 'av1.mp4', 'theora.ogv', 'mpeg1.mpg'];
+/* markup (document.write), as the preload applies to the page's own
+ * elements; a src set from script loads the whole file */
+var h = '<table border="1"><tr><th>video</th><th>file</th><th>state</th></tr>';
+for (i = 0; i < files.length; i++)
+	h += '<tr><td><video id="v' + i + '" src="' + dir + '/' + files[i] +
+		'"></video></td><td>' + files[i] + '</td><td id="s' + i +
+		'">waiting</td></tr>';
+document.write(h + '</table>');
+/* the state is shown live (every 0.5 s for 30 s), as a slow machine may
+ * take longer than a fixed wait; with ?play, playback starts once every
+ * video has its metadata (readyState 1 or more, or an error), or after
+ * 15 s */
+var ticks = 0, started = false;
+function show() {
+	var i, v, all = true, t;
+	for (i = 0; i < files.length; i++) {
+		v = document.getElementById('v' + i);
+		if (v.readyState < 1 && !v.error)
+			all = false;
+		t = 'duration ' + (isNaN(v.duration) ? '?' : v.duration.toFixed(2)) +
+			', size ' + v.videoWidth + 'x' + v.videoHeight + ', box ' +
+			v.offsetWidth + 'x' + v.offsetHeight + ', ready ' +
+			v.readyState + (v.error ? ', error ' + v.error.code : '');
+		if (started)
+			t += '; played to ' + v.currentTime.toFixed(1);
+		document.getElementById('s' + i).textContent = t;
+	}
+	if ('play' in q && !started && (all || ticks >= 30)) {
+		started = true;
+		for (i = 0; i < files.length; i++) {
+			v = document.getElementById('v' + i);
+			v.muted = true;
+			v.play();
+		}
+	}
+	if (++ticks < 60)
+		setTimeout(show, 500);
+}
+setTimeout(show, 500);
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>nth-child of S, :dir()</title>
+<style>
+/* every box starts red; the right selector turns it green */
+div.t { border: 4px solid red; margin: 3px; padding: 2px; }
+#a > :nth-child(2 of .x) { border-color: green; }
+#a > .x:not(:nth-child(2 of .x)) { border-color: green; }
+#a > .y { border-color: green; }
+#b > :nth-last-child(1 of .x) { border-color: green; }
+#b > .x:not(:nth-last-child(1 of .x)), #b > .y { border-color: green; }
+.l:dir(ltr) { border-color: green; }
+.r:dir(rtl) { border-color: green; }
+.l:dir(rtl), .r:dir(ltr) { background: red; }
+/* specificity: (2 of #a .x) style must beat one class */
+#c > .z.w { border-color: red; }
+#c > :nth-child(1 of #cz) { border-color: green; }
+</style>
+</head>
+<body>
+<h1>nth-child(An+B of S), :dir()</h1>
+<p>Every box should have a green border, none red.</p>
+<div id="a">
+<div class="t y">y</div>
+<div class="t x">x 1</div>
+<div class="t y">y</div>
+<div class="t x">x 2 (nth-child 2 of .x)</div>
+<div class="t x">x 3</div>
+</div>
+<div id="b">
+<div class="t x">x</div>
+<div class="t x">x last of .x</div>
+<div class="t y">y</div>
+</div>
+<div class="t l">ltr by default</div>
+<div dir="rtl"><div class="t r">rtl from parent</div>
+<div dir="ltr"><div class="t l">ltr again</div></div></div>
+<div id="c"><div id="cz" class="t z w">specificity</div></div>
+</body>
+</html>

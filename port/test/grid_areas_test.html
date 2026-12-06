@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><title>Grid areas test</title>
+<style>
+body { font: 14px sans-serif; margin: 16px; }
+.g { display: grid; gap: 8px; margin-bottom: 16px; width: 800px; }
+.g > div { background: #cde; padding: 4px; min-height: 30px; }
+/* BBC News's own rules, verbatim */
+.g1 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: 'p1  p1  p2  p3' 'p1  p1  p4  p5' 'p6  p7  p8  p9' 'p6  p10 p11 p12'; }
+/* simpler variants, to tell which part fails */
+.g2 { grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-areas: 'p1  p1  p2  p3' 'p1  p1  p4  p5' 'p6  p7  p8  p9' 'p6  p10 p11 p12'; }
+.g3 { grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-areas: "p1 p1 p2 p3" "p1 p1 p4 p5" "p6 p7 p8 p9" "p6 p10 p11 p12"; }
+.a1 { grid-area: p1; } .a2 { grid-area: p2; } .a3 { grid-area: p3; } .a4 { grid-area: p4; }
+.a5 { grid-area: p5; } .a6 { grid-area: p6; } .a7 { grid-area: p7; } .a8 { grid-area: p8; }
+.a9 { grid-area: p9; } .a10 { grid-area: p10; } .a11 { grid-area: p11; } .a12 { grid-area: p12; }
+</style></head>
+<body>
+<p>Each grid: p1 a 2x2 block at the top left, p6 two rows tall at the bottom left, twelve cells in four columns.</p>
+<div class="g g1"><div class="a1">p1</div><div class="a2">p2</div><div class="a3">p3</div><div class="a4">p4</div><div class="a5">p5</div><div class="a6">p6</div><div class="a7">p7</div><div class="a8">p8</div><div class="a9">p9</div><div class="a10">p10</div><div class="a11">p11</div><div class="a12">p12</div></div>
+<div class="g g2"><div class="a1">p1</div><div class="a2">p2</div><div class="a3">p3</div><div class="a4">p4</div><div class="a5">p5</div><div class="a6">p6</div><div class="a7">p7</div><div class="a8">p8</div><div class="a9">p9</div><div class="a10">p10</div><div class="a11">p11</div><div class="a12">p12</div></div>
+<div class="g g3"><div class="a1">p1</div><div class="a2">p2</div><div class="a3">p3</div><div class="a4">p4</div><div class="a5">p5</div><div class="a6">p6</div><div class="a7">p7</div><div class="a8">p8</div><div class="a9">p9</div><div class="a10">p10</div><div class="a11">p11</div><div class="a12">p12</div></div>
+</body></html>

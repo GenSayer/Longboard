@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Appearance test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 10px 0 2px 0; }
+.box { -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+	border: 2px solid #036; background: #fff; margin: 0 4px; }
+.box:checked { background: #36c; }
+.round { border-radius: 8px; }
+select.flat { -moz-appearance: none; appearance: none; border: 1px solid #036;
+	background: #eef; padding: 2px 6px; }
+input:disabled, button:disabled { color: #999; background: #eee; }
+input:enabled.e { border-color: #090; }
+option:checked { font-weight: bold; }
+.btn { appearance: none; background: #36c; color: #fff; border: 0;
+	padding: 4px 12px; }
+</style>
+</head>
+<body>
+<h2>1 native checkbox and radio (unchecked, checked)</h2>
+<input type="checkbox"> <input type="checkbox" checked>
+<input type="radio" name="a"> <input type="radio" name="a" checked>
+<h2>2 appearance none: white squares, the checked ones blue</h2>
+<input type="checkbox" class="box"> <input type="checkbox" class="box" checked>
+<input type="radio" name="b" class="box"> <input type="radio" name="b" class="box" checked>
+<h2>3 select: native with arrow, then flat without</h2>
+<select><option>Native</option></select>
+<select class="flat"><option>Flat</option></select>
+<h2>4 disabled grey, enabled green border</h2>
+<input type="text" value="disabled" disabled> <input type="text" class="e" value="enabled">
+<button disabled>disabled</button>
+<h2>5 styled button: blue with white text, no outset border</h2>
+<button class="btn">Styled</button> <input type="submit" class="btn" value="Submit">
+</body>
+</html>

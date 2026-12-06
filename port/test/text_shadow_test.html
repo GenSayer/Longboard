@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Text shadow test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+p { font-size: 24px; margin: 8px 0; }
+.a { text-shadow: 2px 2px #c33; }
+.b { text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+.c { color: #fff; background: #36c; padding: 4px; text-shadow: 0 1px 0 #000; }
+.d { text-shadow: 3px 3px #9cf, 6px 6px #fc9; }
+.e { text-shadow: none; }
+</style>
+</head>
+<body>
+<p class="a">1 hard red shadow, 2px down and right</p>
+<p class="b">2 soft grey shadow (drawn fainter)</p>
+<p class="c">3 white text with a dark line under</p>
+<p class="d">4 two shadows: blue then orange behind</p>
+<p class="e">5 none</p>
+</body>
+</html>

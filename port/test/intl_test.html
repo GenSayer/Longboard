@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Intl</title>
+</head>
+<body>
+<p>Intl (en-US): each line should be green.</p>
+<div id="out"></div>
+<script>
+var out = document.getElementById('out');
+function t(name, f, want) {
+	var got, d = document.createElement('div');
+	try { got = f(); } catch (e) { got = 'threw ' + e; }
+	d.textContent = (got === want ? 'ok ' : 'FAIL ') + name + ': ' +
+		JSON.stringify(got) + (got === want ? '' : ' want ' + JSON.stringify(want));
+	d.style.color = got === want ? 'green' : 'red';
+	out.appendChild(d);
+}
+var d = new Date(2026, 10, 26, 15, 4, 5);
+t('typeof', function () { return typeof Intl + ' ' + String(Intl); }, 'object [object Intl]');
+t('number', function () { return new Intl.NumberFormat().format(1234567.891); }, '1,234,567.891');
+t('number en-US', function () { return new Intl.NumberFormat('en-US').format(-12345.6); }, '-12,345.6');
+t('parts', function () {
+	return new Intl.NumberFormat('en').formatToParts(12345.6).map(function (p) { return p.type; }).join(',');
+}, 'integer,group,integer,decimal,fraction');
+t('currency', function () { return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(1234.5); }, '$1,234.50');
+t('currency EUR', function () { return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' }).format(-3); }, '-€3.00');
+t('percent', function () { return new Intl.NumberFormat('en-US', { style: 'percent' }).format(0.256); }, '26%');
+t('fraction digits', function () { return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(5); }, '5.00');
+t('max fraction', function () { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(2.5); }, '3');
+t('compact', function () { return new Intl.NumberFormat('en-US', { notation: 'compact' }).format(1234); }, '1.2K');
+t('compact big', function () { return new Intl.NumberFormat('en-US', { notation: 'compact' }).format(123456789); }, '123M');
+t('compact long', function () { return new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'long' }).format(2500000); }, '2.5 million');
+t('unit', function () { return new Intl.NumberFormat('en-US', { style: 'unit', unit: 'kilobyte' }).format(12); }, '12 kB');
+t('no grouping', function () { return new Intl.NumberFormat('en-US', { useGrouping: false }).format(12345); }, '12345');
+t('toLocaleString', function () { return (9876.5).toLocaleString(); }, '9,876.5');
+t('toLocaleString opts', function () { return (0.5).toLocaleString('en-US', { style: 'percent' }); }, '50%');
+t('date default', function () { return new Intl.DateTimeFormat('en-US').format(d); }, '11/26/2026');
+t('date long', function () { return new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(d); }, 'November 26, 2026');
+t('date full', function () { return new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(d); }, 'Thursday, November 26, 2026');
+t('date medium', function () { return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(d); }, 'Nov 26, 2026');
+t('time short', function () { return new Intl.DateTimeFormat('en-US', { timeStyle: 'short' }).format(d); }, '3:04 PM');
+t('month year', function () { return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(d); }, 'Nov 2026');
+t('24h', function () { return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: false }).format(d); }, '15:04');
+t('toLocaleDateString', function () { return d.toLocaleDateString(); }, '11/26/2026');
+t('toLocaleTimeString', function () { return d.toLocaleTimeString(); }, '3:04:05 PM');
+t('toLocaleString date', function () { return d.toLocaleString(); }, '11/26/2026, 3:04:05 PM');
+t('relative', function () { return new Intl.RelativeTimeFormat('en').format(-3, 'day'); }, '3 days ago');
+t('relative future', function () { return new Intl.RelativeTimeFormat('en').format(1, 'hours'); }, 'in 1 hour');
+t('relative auto', function () { return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-1, 'day'); }, 'yesterday');
+t('list', function () { return new Intl.ListFormat('en').format(['a', 'b', 'c']); }, 'a, b, and c');
+t('list two', function () { return new Intl.ListFormat('en', { type: 'disjunction' }).format(['a', 'b']); }, 'a or b');
+t('plural', function () { var p = new Intl.PluralRules('en-US'); return p.select(1) + ' ' + p.select(2); }, 'one other');
+t('ordinal', function () { var p = new Intl.PluralRules('en-US', { type: 'ordinal' }); return [1, 2, 3, 4, 11, 22].map(function (n) { return p.select(n); }).join(' '); }, 'one two few other other two');
+t('collator', function () { return ['b', 'a', 'C'].sort(new Intl.Collator().compare).join(''); }, 'abC');
+t('collator numeric', function () { return ['a10', 'a2', 'a1'].sort(new Intl.Collator('en', { numeric: true }).compare).join(' '); }, 'a1 a2 a10');
+t('segmenter words', function () {
+	var s = new Intl.Segmenter('en', { granularity: 'word' }), r = [];
+	for (var x of s.segment('Hi, you there')) if (x.isWordLike) r.push(x.segment);
+	return r.join('|');
+}, 'Hi|you|there');
+t('locale', function () { var l = new Intl.Locale('en-us'); return l.language + ' ' + l.region + ' ' + l.baseName; }, 'en US en-US');
+t('resolved', function () { return new Intl.NumberFormat().resolvedOptions().locale; }, 'en-US');
+t('canonical', function () { return Intl.getCanonicalLocales('EN-us').join(); }, 'en-US');
+</script>
+</body>
+</html>

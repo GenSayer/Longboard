@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><title>style.setProperty test</title>
+<style>
+/* Alpine.js hides closed dropdowns this way (Ars Technica's header):
+   x-cloak hides until the script starts, then it removes x-cloak and
+   calls style.setProperty('display', 'none', null). No red may show. */
+[x-cloak] { display: none !important; }
+div { margin: 4px; padding: 4px; }
+.bad { background: #f88; }
+</style></head><body>
+<p id="log">script did not run</p>
+<div x-cloak class="bad" id="a">1 setProperty('display','none',null) after removing x-cloak</div>
+<div class="bad" id="b">2 setProperty('display','none')</div>
+<div class="bad" id="c">3 style.display = 'none'</div>
+<div class="bad" id="d">4 setProperty('display','none','important')</div>
+<div class="bad" id="e" style="display:block">5 removeProperty then setProperty</div>
+<div x-cloak x-ref="panel" x-show="open" x-transition.origin.top.center x-on:click.outside="close()"
+      :id="$id('dropdown-button')" class="bad">6 Ars's panel markup, untouched by script</div>
+<script>
+var log = [];
+try {
+  var a = document.getElementById('a');
+  a.removeAttribute('x-cloak');
+  a.style.setProperty('display', 'none', null);
+  log.push('a=' + a.style.display + '/' + a.getAttribute('style'));
+  var b = document.getElementById('b');
+  b.style.setProperty('display', 'none');
+  log.push('b=' + b.style.display);
+  document.getElementById('c').style.display = 'none';
+  document.getElementById('d').style.setProperty('display', 'none', 'important');
+  var e = document.getElementById('e');
+  e.style.removeProperty('display');
+  e.style.setProperty('display', 'none', null);
+  log.push('e=' + e.getAttribute('style'));
+} catch (x) { log.push('error ' + x); }
+document.getElementById('log').textContent = log.join('  ');
+</script>
+</body></html>

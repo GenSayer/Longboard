@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>matchMedia</title>
+</head>
+<body>
+<p>matchMedia against the window: each line should be green.</p>
+<div id="out"></div>
+<script>
+var w = innerWidth, h = innerHeight, out = document.getElementById('out');
+var cases = [
+	['(min-width: 1px)', true],
+	['(min-width: ' + (w + 1) + 'px)', false],
+	['not all and (min-width: ' + (w + 1) + 'px)', true],
+	['not all and (min-width: 1px)', false],
+	['screen and (max-width: ' + w + 'px)', true],
+	['print', false],
+	['not print', true],
+	['only screen and (min-width: 1px) and (max-width: 99999px)', true],
+	['(width >= 1px)', true],
+	['(1px <= width <= ' + w + 'px)', true],
+	['(width < 1px)', false],
+	['(max-width: 1px), (min-width: 1px)', true],
+	['(prefers-color-scheme: dark)', false],
+	['(prefers-color-scheme: light)', true],
+	['(prefers-reduced-motion: reduce)', true],
+	['(hover: hover) and (pointer: fine)', true],
+	['(orientation: ' + (h >= w ? 'portrait' : 'landscape') + ')', true],
+	['not ((min-width: 1px) and (max-width: 2px))', true],
+	['((min-width: 1px) or (max-width: 2px))', true],
+	['(min-resolution: 1dppx)', true],
+	['(-webkit-min-device-pixel-ratio: 1)', true],
+	['(min-width: 40em)', w >= 640],
+	['', true]
+];
+var bad = 0;
+cases.forEach(function (c) {
+	var r = matchMedia(c[0]).matches, d = document.createElement('div');
+	d.textContent = (r === c[1] ? 'ok ' : 'FAIL ') + JSON.stringify(c[0]) + ' -> ' + r;
+	d.style.color = r === c[1] ? 'green' : 'red';
+	if (r !== c[1]) bad++;
+	out.appendChild(d);
+});
+var l = matchMedia('(min-width: 1px)');
+if (!(l instanceof MediaQueryList) || typeof l.addEventListener !== 'function') {
+	var d = document.createElement('div');
+	d.textContent = 'FAIL MediaQueryList';
+	d.style.color = 'red';
+	out.appendChild(d);
+}
+</script>
+</body>
+</html>

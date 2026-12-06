@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><title>Flex shrink wrap test</title>
+<style>
+/* Ars Technica's header nav: a nowrap flex row of links too wide for
+   its box. Items shrink to their min-content, so "Biz & IT" wraps; all
+   items must still start at the top of the row (align-items: stretch),
+   not drop a line to sit on the wrapped items' last line. */
+body { font: 15px sans-serif; margin: 16px; background: #333; color: #ddd; }
+.bar { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+  width: 420px; background: #222; padding: 4px; }
+ul { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; font-weight: bold;
+  text-transform: uppercase; }
+li { background: #464; }
+.logo { width: 60px; height: 30px; background: #f60; flex: none; }
+</style></head><body>
+<div class="bar"><div class="logo"></div>
+<ul><li><a>AI</a></li><li><a>Biz &amp; IT</a></li><li><a>Cars</a></li><li><a>Culture</a></li>
+<li><a>Gaming</a></li><li><a>Health</a></li></ul></div>
+<p>Every green item's text should start on the same top line.</p>
+<p>The list alone in a 300px box (items floored at their longest word, so
+the row overflows the dark box):</p>
+<div style="width:300px;background:#222"><ul><li><a>AI</a></li><li><a>Biz &amp; IT</a></li><li><a>Cars</a></li><li><a>Culture</a></li>
+<li><a>Gaming</a></li><li><a>Health</a></li></ul></div>
+<p>Same, no text-transform and no gap:</p>
+<div style="width:300px;background:#222"><ul style="gap:0;text-transform:none"><li><a>AI</a></li><li><a>Biz &amp; IT</a></li><li><a>Cars</a></li><li><a>Culture</a></li>
+<li><a>Gaming</a></li><li><a>Health</a></li></ul></div>
+</body></html>

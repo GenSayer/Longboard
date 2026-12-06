@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Effects test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 10px 0 4px 0; }
+.row { overflow: hidden; }
+.row > div { float: left; width: 120px; height: 60px; margin: 0 16px 16px 0;
+	padding: 4px; box-sizing: border-box; }
+#r1 { background: #9cf; border-radius: 10px; }
+#r2 { background: #9cf; border: 3px solid #036; border-radius: 16px; }
+#r3 { background: #fc9; border-radius: 30px 0 30px 0; }
+#r4 { background: #9cf; border-radius: 50%; }
+#r5 { border: 4px solid #c33; border-radius: 12px / 6px; }
+#s1 { background: #fff; box-shadow: 4px 4px 0 #888; }
+#s2 { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+#s3 { background: #fff; border-radius: 10px; box-shadow: 0 0 12px 2px #36c; }
+#s4 { background: #eee; box-shadow: inset 3px 3px 6px #666; }
+#s5 { background: #fff; border: 1px solid #ccc; box-shadow: 2px 2px #c33, 6px 6px #36c; }
+#g1 { background: linear-gradient(#fff, #36c); }
+#g2 { background-image: linear-gradient(to right, red, yellow, green); }
+#g3 { background: linear-gradient(45deg, #fc9 0%, #c33 100%); border-radius: 12px; }
+#g4 { background: radial-gradient(circle, #fff, #36c); }
+#g5 { background: -webkit-linear-gradient(top, #eee, #999); border: 1px solid #666; border-radius: 4px; }
+#g6 { background: repeating-linear-gradient(90deg, #fff 0, #fff 10px, #9cf 10px, #9cf 20px); }
+.btn { display: inline-block; padding: 6px 14px; color: #fff; border-radius: 6px;
+	background: linear-gradient(#5a9be0, #2a6bb0); box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+</style>
+</head>
+<body>
+<h2>1-5 border-radius: 10px; with border; two corners; 50% ellipse; border only</h2>
+<div class="row"><div id="r1">r1</div><div id="r2">r2</div><div id="r3">r3</div><div id="r4">r4</div><div id="r5">r5</div></div>
+<h2>6-10 box-shadow: hard; soft; glow round; inset; two shadows</h2>
+<div class="row"><div id="s1">s1</div><div id="s2">s2</div><div id="s3">s3</div><div id="s4">s4</div><div id="s5">s5</div></div>
+<h2>11-16 gradients: top to bottom; to right 3 stops; 45deg round; radial; -webkit- button; stripes</h2>
+<div class="row"><div id="g1">g1</div><div id="g2">g2</div><div id="g3">g3</div><div id="g4">g4</div><div id="g5">g5</div><div id="g6">g6</div></div>
+<h2>17 a styled button</h2>
+<span class="btn">Download</span> <span class="btn">Sign in</span>
+</body>
+</html>

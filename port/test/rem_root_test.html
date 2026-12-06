@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html style="font-size: 10px"><head><meta charset="utf-8"><title>rem against the root font size</title>
+<style>
+.bar { height: 20px; margin: 4px 0; background: green; }
+.r { font-size: 3rem; line-height: 1; }
+</style></head>
+<body style="font-size: 16px">
+<p>The root's font size is 10px, so 3rem text is 30px high: the text in each
+green bar fills it (30px), not more (48px if rem used 16px). Bar 2 is added by script,
+which rebuilds the box tree.</p>
+<div class="r" style="background: green; height: 30px; width: 300px; overflow: hidden">1. static</div>
+<div id="slot"></div>
+<pre id="out"></pre>
+<script>
+window.addEventListener('load', function () {
+	var d = document.createElement('div');
+	d.className = 'r';
+	d.style.cssText = 'background: green; height: 30px; width: 300px; overflow: hidden';
+	d.textContent = '2. added by script';
+	document.getElementById('slot').appendChild(d);
+	setTimeout(function () {
+		var a = getComputedStyle(document.querySelector('.r')).fontSize;
+		var b = getComputedStyle(d).fontSize;
+		document.getElementById('out').textContent = 'static ' + a + ', scripted ' + b;
+		console.error('REM static ' + a + ' scripted ' + b);
+	}, 500);
+});
+</script></body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><title>Document constructor</title></head><body>
+<p id="out">running</p>
+<div id="host"></div>
+<script>
+// new Document(), createHTMLDocument, createDocument (build 157+)
+var res = [], ok = 0, n = 0;
+function eq(what, got, want) {
+	n++;
+	if (got === want) ok++;
+	else res.push(what + ': got ' + String(got) + ' want ' + String(want));
+}
+function tryit(what, f, want) {
+	var got;
+	try { got = f(); } catch (e) { got = 'threw ' + e.name + ': ' + e.message; }
+	eq(what, got, want);
+}
+tryit('new Document()', function () { return new Document().nodeType; }, 9);
+tryit('Document() without new', function () { try { Document(); return 'no'; } catch (e) { return e instanceof TypeError; } }, true);
+tryit('instanceof', function () { return new Document() instanceof Document; }, true);
+tryit('XML createElement keeps case', function () { return new Document().createElement('fooBar').tagName; }, 'fooBar');
+tryit('CDATA', function () { return new Document().createCDATASection('1234').nodeType; }, 4);
+tryit('CDATA in page element', function () {
+	var x = new Document(), p = document.createElement('p');
+	p.appendChild(x.createCDATASection('12'));
+	p.append('34');
+	return p.textContent;
+}, '1234');
+tryit('ownerDocument', function () {
+	var x = new Document(), e = x.createElement('a');
+	return e.ownerDocument === x;
+}, true);
+tryit('documentElement', function () {
+	var x = new Document(), r = x.createElement('root');
+	x.appendChild(r);
+	return x.documentElement === r && r.parentNode === x;
+}, true);
+tryit('contentType', function () { return new Document().contentType; }, 'application/xml');
+var h;
+tryit('createHTMLDocument', function () { h = document.implementation.createHTMLDocument('T'); return h.title + ' ' + !!h.body + ' ' + !!h.head; }, 'T true true');
+tryit('html lowercases', function () { return h.createElement('DIV').tagName; }, 'DIV');
+tryit('html localName', function () { return h.createElement('DIV').localName; }, 'div');
+tryit('parse into it', function () {
+	h.body.innerHTML = '<p id="q">hi <b>there</b></p>';
+	return h.getElementById('q').textContent + ' ' + h.querySelectorAll('b').length;
+}, 'hi there 1');
+tryit('not in the page', function () { return document.getElementById('q'); }, null);
+tryit('adopt into the page', function () {
+	var p = h.getElementById('q');
+	document.getElementById('host').appendChild(document.adoptNode(p));
+	return document.getElementById('q') === p && p.ownerDocument === document;
+}, true);
+tryit('createDocument', function () {
+	var x = document.implementation.createDocument('urn:x', 'root', null);
+	return x.documentElement.namespaceURI + ' ' + x.documentElement.localName;
+}, 'urn:x root');
+tryit('HTML createCDATASection throws', function () {
+	try { h.createCDATASection('x'); return 'no'; } catch (e) { return e.name; }
+}, 'NotSupportedError');
+tryit('bad name throws', function () {
+	try { new Document().createElement('a b'); return 'no'; } catch (e) { return e.name; }
+}, 'InvalidCharacterError');
+document.getElementById('out').textContent = ok + '/' + n + (res.length ? ' FAIL ' + res.join('; ') : ' PASS');
+document.getElementById('out').style.color = res.length ? 'red' : 'green';
+if (res.length) throw new Error('document_ctor_test: ' + res.join('; '));
+</script>
+</body></html>

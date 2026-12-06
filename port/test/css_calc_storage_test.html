@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>calc() with percentages</title>
+<style>
+body { margin: 8px; font: 12px sans-serif; }
+#box { position: relative; width: 400px; height: 200px; background: #eee; }
+#box div { background: #8c8; }
+#h { height: calc(50% - 10px); width: 50px; }
+#m { margin-left: calc(10% + 5px); width: 20px; height: 10px; }
+#p { padding-left: calc(5% + 2px); width: 10px; height: 10px; }
+#maxw { width: 100%; max-width: calc(50% + 10px); height: 10px; }
+#minw { width: 1px; min-width: calc(25% + 4px); height: 10px; }
+#abs { position: absolute; left: calc(50% - 20px); top: calc(10% + 3px); width: 10px; height: 10px; }
+#rel { position: relative; left: calc(10% - 4px); width: 10px; height: 10px; }
+#mixed { width: 10px; height: 10px; margin-left: calc(1em + 10%); }
+</style>
+</head>
+<body>
+<div id="box">
+<div id="h"></div>
+<div id="m"></div>
+<div id="p"></div>
+<div id="maxw"></div>
+<div id="minw"></div>
+<div id="rel"></div>
+<div id="mixed"></div>
+<div id="abs"></div>
+</div>
+<div id="out"></div>
+<script>
+window.onload = function () {
+	var box = document.getElementById('box').getBoundingClientRect(), out = document.getElementById('out');
+	function r(id) { return document.getElementById(id).getBoundingClientRect(); }
+	function t(name, got, want) {
+		var d = document.createElement('div'), ok = Math.abs(got - want) <= 1;
+		d.textContent = (ok ? 'ok ' : 'FAIL ') + name + ': ' + got + (ok ? '' : ' want ' + want);
+		d.style.color = ok ? 'green' : 'red';
+		out.appendChild(d);
+	}
+	t('height calc(50% - 10px)', r('h').height, 90);
+	t('margin-left calc(10% + 5px)', r('m').left - box.left, 45);
+	t('padding-left calc(5% + 2px)', r('p').width, 32);
+	t('max-width calc(50% + 10px)', r('maxw').width, 210);
+	t('min-width calc(25% + 4px)', r('minw').width, 104);
+	t('left calc(50% - 20px)', r('abs').left - box.left, 180);
+	t('top calc(10% + 3px)', r('abs').top - box.top, 23);
+	t('relative left calc(10% - 4px)', r('rel').left - box.left, 36);
+	t('margin-left calc(1em + 10%)', r('mixed').left - box.left, 52);
+	function cs(id, p) { return parseFloat(getComputedStyle(document.getElementById(id))[p]); }
+	t('getComputedStyle left', cs('abs', 'left'), 180);
+	t('getComputedStyle top', cs('abs', 'top'), 23);
+	t('getComputedStyle minWidth', cs('minw', 'minWidth'), 104);
+	t('getComputedStyle maxWidth', cs('maxw', 'maxWidth'), 210);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Makefile.config.override
+build-*
+docs/html
+examples/dom-structure-dump
+test/level*.c
+test/INDEX
+*~
+
+# Longboard: files upstream tracks that the rules above would hide in the
+# combined repository (git on Windows matches case-insensitively)
+!/test/build-test.sh

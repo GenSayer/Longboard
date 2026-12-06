@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><title>Menus test</title>
+<style>
+/* Each row is 60px tall from y=10; the control sits at x 10-150, its
+ * result appears at x 300 (absolute, so nothing moves). Green "OPEN"
+ * boxes appear only while the menu is open. */
+body { margin: 0; font: 14px sans-serif; }
+.row { position: absolute; left: 0; height: 60px; width: 700px; }
+.ctl { position: absolute; left: 10px; top: 0; width: 140px; height: 24px;
+	background: #456; color: #fff; display: block; }
+.res { position: absolute; left: 300px; top: 0; width: 200px; height: 24px;
+	background: #2a2; color: #fff; display: none; }
+.note { position: absolute; left: 520px; top: 0; font-size: 11px; }
+
+/* 1: checkbox hack */
+#cb { display: none; }
+#cb:checked ~ .res { display: block; }
+
+/* 2: radio tabs, formless */
+.rad { display: none; }
+#ra:checked ~ .pa { display: block; }
+#rb:checked ~ .pb { display: block; }
+.lb { left: 160px; }
+.pb { top: 30px; background: #22a; }
+
+/* 3: hover drop-down */
+ul.nav { margin: 0; padding: 0; list-style: none; }
+ul.nav > li { position: absolute; left: 10px; top: 0; width: 140px;
+	height: 24px; background: #456; color: #fff; }
+ul.nav > li > ul { display: none; position: absolute; left: 290px; top: 0;
+	margin: 0; padding: 0; width: 200px; background: #2a2; }
+ul.nav > li:hover > ul { display: block; }
+
+/* 4: focus-within */
+.dd .res { left: 300px; }
+.dd:focus-within .res { display: block; }
+
+/* 5: :target */
+#tm { display: none; position: absolute; left: 300px; top: 0; width: 200px;
+	height: 24px; background: #2a2; color: #fff; }
+#tm:target { display: block; }
+
+/* 6: details (UA sheet) */
+details { position: absolute; left: 10px; top: 0; width: 400px; }
+</style></head>
+<body>
+
+<div class="row" style="top: 10px">
+<input type="checkbox" id="cb"><label for="cb" class="ctl" id="l1">1 checkbox label</label>
+<div class="res">OPEN 1</div>
+<div class="note" id="log1">change: none</div>
+</div>
+
+<div class="row" style="top: 70px">
+<input type="radio" name="tab" id="ra" class="rad"><input type="radio" name="tab" id="rb" class="rad">
+<label for="ra" class="ctl">2 tab A</label><label for="rb" class="ctl lb">2 tab B</label>
+<div class="res pa">OPEN 2A</div><div class="res pb">OPEN 2B</div>
+</div>
+
+<div class="row" style="top: 130px">
+<ul class="nav"><li>3 hover me<ul><li>OPEN 3</li></ul></li></ul>
+</div>
+
+<div class="row dd" style="top: 190px">
+<button class="ctl" type="button">4 focus me</button>
+<div class="res">OPEN 4</div>
+</div>
+
+<div class="row" style="top: 250px">
+<a href="#tm" class="ctl">5 target link</a>
+<div id="tm">OPEN 5</div>
+</div>
+
+<div class="row" style="top: 310px">
+<details><summary>6 details</summary>OPEN 6 hidden text<p>OPEN 6 para</p></details>
+</div>
+
+<div class="row" style="top: 400px">
+<input type="checkbox" id="vc" style="position:absolute;left:10px;top:0">
+<input type="checkbox" id="pc" style="position:absolute;left:60px;top:0" onclick="return false">
+<div class="res vcr">OPEN 7</div>
+<div class="note" id="log7">7: left box opens, right box is cancelled and stays empty</div>
+</div>
+
+<div class="row" style="top: 460px">
+<a href="#" class="ctl" id="pd">8 href=# menu</a>
+<div class="res" id="pdm">OPEN 8</div>
+</div>
+
+<style>
+#vc:checked ~ .vcr { display: block; }
+#pdm.on { display: block; }
+</style>
+
+<script>
+document.getElementById('pd').addEventListener('click', function (e) {
+	e.preventDefault();
+	document.getElementById('pdm').classList.toggle('on');
+});
+document.getElementById('pc').addEventListener('change', function () {
+	document.getElementById('log7').textContent = 'FAIL: cancelled box changed';
+});
+document.getElementById('cb').addEventListener('change', function () {
+	document.getElementById('log1').textContent =
+		'change: ' + document.getElementById('cb').checked;
+});
+</script>
+</body></html>

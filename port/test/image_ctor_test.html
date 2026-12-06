@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>new Image() load and error</title>
+<style>
+body { font: 14px sans-serif; }
+.p { padding: 2px 6px; margin: 2px; background: #c33; color: #fff; }
+.p.ok { background: #393; }
+</style>
+</head>
+<body>
+<p>Detached images (new Image(), createElement('img')) must load and fire
+load or error, as html5test.co's image format tests need. Every row should
+turn green within a few seconds.</p>
+<div id="out"></div>
+<script>
+var out = document.getElementById('out');
+function row(id, text) {
+	var d = document.createElement('div');
+	d.className = 'p';
+	d.id = id;
+	d.textContent = text + ': waiting';
+	out.appendChild(d);
+	return d;
+}
+function pass(d, text) { d.className = 'p ok'; d.textContent = text; }
+function fail(d, text) { d.className = 'p'; d.textContent = text; }
+function info() {
+	var o = [];
+	var p = Object.getPrototypeOf(new Image());
+	o.push('proto=' + (p === HTMLImageElement.prototype));
+	o.push('tag=' + (new Image()).tagName);
+	console.log('IMGCTOR ' + o.join(' '));
+}
+info();
+
+/* 1: webp data URL loads, with its natural size */
+var r1 = row('r1', '1 webp data: URL loads');
+var i1 = new Image();
+i1.onload = function () {
+	if (i1.naturalWidth === 1 && i1.naturalHeight === 1 && i1.complete)
+		pass(r1, '1 webp loaded 1x1, complete');
+	else
+		fail(r1, '1 loaded, size ' + i1.naturalWidth + 'x' + i1.naturalHeight + ' complete=' + i1.complete);
+};
+i1.onerror = function () { fail(r1, '1 webp: error'); };
+i1.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
+
+/* 2: an unsupported type fires error */
+var r2 = row('r2', '2 unknown image type errors');
+var i2 = new Image();
+i2.onload = function () { fail(r2, '2 unknown type: load'); };
+i2.onerror = function () { pass(r2, '2 unknown type: error'); };
+i2.src = 'data:image/x-nothing;base64,AAAA';
+
+/* 3: addEventListener on a createElement('img'), a PNG, not in the page */
+var r3 = row('r3', '3 createElement img, addEventListener');
+var i3 = document.createElement('img');
+i3.addEventListener('load', function () {
+	if (i3.naturalWidth === 2 && i3.naturalHeight === 3)
+		pass(r3, '3 png loaded 2x3');
+	else
+		fail(r3, '3 png loaded ' + i3.naturalWidth + 'x' + i3.naturalHeight);
+});
+i3.addEventListener('error', function () { fail(r3, '3 png: error'); });
+i3.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGP4z8AARAwoFABE0AX7pM/egAAAAABJRU5ErkJggg==';
+
+/* 4: a missing file errors */
+var r4 = row('r4', '4 missing file errors');
+var i4 = new Image();
+i4.onload = function () { fail(r4, '4 missing: load'); };
+i4.onerror = function () { pass(r4, '4 missing: error'); };
+i4.src = 'no_such_image_here.png';
+
+/* 5: new Image(w, h) sets width and height attributes */
+var r5 = row('r5', '5 new Image(10, 20)');
+var i5 = new Image(10, 20);
+if (i5.width === 10 && i5.height === 20 && i5 instanceof HTMLImageElement)
+	pass(r5, '5 new Image(10, 20) ok');
+else
+	fail(r5, '5 width ' + i5.width + ' height ' + i5.height + ' instanceof ' + (i5 instanceof HTMLImageElement));
+
+/* 6: an image with no src stays complete, never fires */
+var r6 = row('r6', '6 no src');
+var i6 = new Image();
+if (i6.complete && i6.naturalWidth === 0) pass(r6, '6 no src: complete, 0 wide');
+else fail(r6, '6 no src: complete=' + i6.complete);
+</script>
+</body>
+</html>

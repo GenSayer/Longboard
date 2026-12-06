@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tables beside floated tables</title>
+<style>
+body { font-family: sans-serif; background: #333; color: #ddd; }
+main { background-color: #333; padding: 5px 10%; }
+a, body, div, h2, h3, table, td, th, tr { margin: 0; padding: 0; border: 0; outline: none; font: normal 16px Georgia; color: #DADADA; }
+table { border-collapse: collapse; }
+table tr td { color: #222; padding: 2px; background: #7CFC33; }
+table th { background-color: lightgray; color: black; padding: 2px; }
+table td:nth-of-type(4n-3) { width: 200px; }
+table td:nth-of-type(4n-2), td:nth-of-type(4n) { text-align: center; width: 120px; }
+table td:nth-of-type(4n-1) { font-family: monospace; width: 250px; }
+table.commonBrowsers { float: right; width: 190px; }
+table.commonBrowsers td { width: auto; background-color: gray; color: white; padding: 3px; }
+table.prefix { display: none; }
+</style>
+</head>
+<body>
+<main>
+<h2>Attribute Tests</h2>
+<h3 style="float: right; margin: 0">Common Browsers</h3>
+<h3>Font and Text</h3>
+<table class="commonBrowsers">
+<tr><th>Browser</th><th>Score</th></tr>
+<tr><td>IE 7</td><td>37</td></tr><tr><td>IE 8</td><td>37</td></tr>
+<tr><td>IE 9</td><td>44</td></tr><tr><td>Firefox 16+</td><td>53</td></tr>
+</table>
+<table class="commonBrowsers prefix"><tr><td>x</td></tr></table>
+<table class="css_font">
+<tr><th>CSS Property</th><th>CSS Schema</th><th>Test Value</th><th>Supported?</th></tr>
+<tr><td>font-family</td><td>CSS 1</td><td>Verdana, sans-serif</td><td>Yes</td></tr>
+<tr><td style="letter-spacing: 5px">letter-spacing</td><td>CSS 1</td><td>5px</td><td>Yes</td></tr>
+<tr><td>text-decoration-style</td><td>CSS 3</td><td>wavy</td><td>Yes</td></tr>
+</table>
+</main>
+</body>
+</html>

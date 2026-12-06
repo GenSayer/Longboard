@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><title>csp frame</title></head><body>
+<script>
+/* html5test's CSP 1.0 check as it runs it (prefix "CF "): csp_frame.html
+ * (its assets/csp.html) in an iframe posts the result to window.top */
+var t0 = Date.now();
+window.addEventListener('message', function (e) {
+	console.error('CF message ' + e.data + ' after ' + (Date.now() - t0) + ' ms');
+});
+var f = document.createElement('iframe');
+f.src = 'csp_frame.html';
+f.style.visibility = 'hidden';
+document.body.appendChild(f);
+setTimeout(function () {
+	console.error('CF done');
+	for (var i = 0; i < 8; i++) console.error('CF pad ' + new Array(1500).join('x'));
+}, 4000);
+</script></body></html>

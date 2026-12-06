@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>oliverboorman css_test probes</title>
+</head>
+<body>
+<table class="a"><tr><th>h</th></tr><tr><td>1</td></tr><tr><td>2</td></tr></table>
+<table class="ext"><tr><td>3</td></tr></table>
+<table class="commonBrowsers"><tr><td>4</td></tr></table>
+<div id="t">x</div>
+<pre id="out"></pre>
+<script>
+var o = [];
+function q(s) {
+	try { o.push(s + ' -> ' + document.querySelectorAll(s).length); }
+	catch (e) { o.push(s + ' -> throws ' + e.name); }
+}
+q('table:not(.ext) tr');
+q('table:not(.ext, .commonBrowsers) tr');
+q('table:not(.ext):not(.commonBrowsers) tr');
+q('tr:has(th)');
+q('tr:not(:has(th))');
+var t = document.getElementById('t');
+function gc(p, v) {
+	t.removeAttribute('style');
+	t.style.setProperty(p, v, '');
+	o.push(p + ': ' + v + ' -> inline "' + t.style.getPropertyValue(p) +
+		'" computed "' + getComputedStyle(t, null).getPropertyValue(p) + '"');
+}
+gc('text-outline', '1px 1px blue');
+gc('font-smooth', 'always');
+gc('cursor', 'pointer 5 5');
+gc('background-image', 'linear-gradient(left, green, white, green)');
+gc('background-image', 'radial-gradient(50% 50%, circle cover, white, green 50%)');
+gc('-webkit-text-security', 'square');
+gc('transform', 'scale(1.05)');
+gc('font-variant', 'small-caps');
+gc('letter-spacing', '5px');
+gc('opacity', '0.5');
+document.getElementById('out').textContent = o.join('\n');
+</script>
+</body>
+</html>

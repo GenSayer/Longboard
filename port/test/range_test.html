@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><title>range selection and paste</title>
+<style>
+body { margin: 0; font: 16px sans-serif; }
+#ed { position: absolute; left: 20px; top: 20px; width: 400px; min-height: 60px;
+	border: 1px solid #888; padding: 4px; }
+#out { position: absolute; left: 20px; top: 200px; }
+</style></head>
+<body>
+<div id="ed" contenteditable="true">Hello world</div>
+<pre id="out"></pre>
+<script>
+/* driven by port/tools/nsui.py; "~" typed in the host reports */
+var out = document.getElementById('out'), ed = document.getElementById('ed');
+function log(s) { out.textContent += s + '\n'; console.error('T ' + s); }
+function check(n, ok) { log((ok ? 'ok   ' : 'FAIL ') + n); }
+var seen = [];
+ed.addEventListener('input', function (e) { seen.push(e.inputType); });
+ed.addEventListener('paste', function (e) {
+	seen.push('paste[' + (e.clipboardData ? e.clipboardData.getData('text/plain') : '?') + ']');
+});
+ed.addEventListener('copy', function (e) { seen.push('copy:' + (e instanceof ClipboardEvent)); });
+ed.addEventListener('cut', function () { seen.push('cut'); });
+document.addEventListener('keydown', function (e) {
+	if (e.key === '~') return;
+	seen.push('kd:' + e.key + (e.shiftKey ? '+S' : '') + (e.ctrlKey ? '+C' : '') + ':' + e.keyCode);
+});
+var step = 0;
+document.addEventListener('keydown', function (e) {
+	if (e.key !== '~') return;
+	e.preventDefault();
+	step++;
+	log('step' + step + ' [' + ed.innerHTML + '] ' + seen.join(','));
+	log('codes ' + Array.prototype.map.call(ed.textContent, function (c) {
+		return c.charCodeAt(0).toString(16); }).join(' '));
+	seen = [];
+	if (step === 1) try {
+		/* script ranges */
+		var s = getSelection(), t = ed.firstChild;
+		s.setBaseAndExtent(t, 0, t, 5);
+		check('setBaseAndExtent', s.type === 'Range' && s.toString() === 'Hello' &&
+			s.anchorOffset === 0 && s.focusOffset === 5 && !s.isCollapsed);
+		var r = s.getRangeAt(0);
+		check('getRangeAt', r.startContainer === t && r.startOffset === 0 && r.endOffset === 5);
+		check('execCommand copy', document.queryCommandEnabled('copy') &&
+			document.execCommand('copy'));
+		document.execCommand('insertText', false, 'Howdy');
+		check('insertText over range', ed.textContent.indexOf('Howdy') === 0 &&
+			s.isCollapsed);
+		s.collapse(ed.firstChild, 2);
+		s.extend(ed.firstChild, 0);
+		check('extend backwards', s.direction === 'backward' && s.toString() === 'Ho');
+		log('  ' + s.direction + ' [' + s.toString() + '] ' + s.anchorOffset + ' ' + s.focusOffset);
+		s.collapseToEnd();
+		check('collapseToEnd', s.isCollapsed && s.focusOffset === 2);
+		s.selectAllChildren(ed);
+		check('selectAllChildren', s.toString() === ed.textContent);
+		log('  [' + s.toString() + '] [' + ed.textContent + ']');
+		s.removeAllRanges();
+		check('removeAllRanges', !s.isCollapsed === false);
+		log('final [' + ed.innerHTML + ']');
+	} catch (x) {
+		log('FAIL exception ' + x + ' ' + (x && x.stack));
+	} finally {
+		for (var i = 0; i < 8; i++) console.error('T pad ' + new Array(1500).join('x'));
+	}
+});
+log('ready');
+</script>
+</body></html>

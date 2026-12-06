@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><title>Yahoo carousel test</title>
+<style>
+/* Yahoo's front-page carousel (Embla), its Tailwind classes written
+   out: a flex row of slides each 100% wide, each slide a column flex box
+   holding a 16:9 image sized width/height 100% with object-fit: cover.
+   Each case should show the image in a 600px wide box, 16:9 tall. */
+body { font: 15px sans-serif; margin: 16px; }
+.box { width: 600px; border: 2px solid #888; margin-bottom: 8px; }
+.vp { overflow: hidden; border-radius: 12px; }
+.row { display: flex; }
+article { position: relative; min-width: 0; flex: 0 0 100%; overflow: hidden; margin-right: 12px; border-radius: 12px; }
+.col { position: relative; display: flex; flex-direction: column; }
+img.hero { aspect-ratio: 16/9; width: 100%; height: 100%; object-fit: cover; }
+img.plain { aspect-ratio: 16/9; width: 100%; height: 100%; }
+</style></head><body>
+<p>1. The carousel as served:</p>
+<div class="box"><div class="vp"><div class="row">
+<article style="transform:translate3d(0, 0, 0)"><div class="col"><img class="hero" src="fit_test.png" alt=""></div></article>
+<article><div class="col"><img class="hero" src="fit_test.png" alt=""></div></article>
+</div></div></div>
+<p>2. One slide, no column box:</p>
+<div class="box"><div class="row"><article><img class="hero" src="fit_test.png" alt=""></article></div></div>
+<p>3. Just the image (aspect-ratio, 100% by 100%):</p>
+<div class="box"><img class="plain" src="fit_test.png" alt=""></div>
+</body></html>

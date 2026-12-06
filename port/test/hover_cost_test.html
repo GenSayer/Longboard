@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><title>Hover cost test</title>
+<style>
+/* Moving across the links must not rebuild the page (a:hover only
+ * restyles the link itself); entering and leaving the nav item must
+ * (its :hover shows another element). Moving over links 1-4, then onto
+ * the nav item and off it again, logs "box tree rebuilt" twice. */
+body { margin: 0; font: 14px sans-serif; }
+a { position: absolute; left: 10px; width: 140px; height: 20px; display: block; }
+a:hover { color: red; background: #fee; }
+.nav { position: absolute; left: 10px; top: 200px; margin: 0; padding: 0;
+	list-style: none; }
+.nav > li { width: 140px; height: 24px; background: #456; color: #fff; }
+.nav > li > div { display: none; position: absolute; left: 290px; top: 0;
+	width: 200px; background: #2a2; color: #fff; }
+.nav > li:hover > div { display: block; }
+</style></head>
+<body>
+<a href="#1" style="top: 10px">link 1</a>
+<a href="#2" style="top: 40px">link 2</a>
+<a href="#3" style="top: 70px">link 3</a>
+<a href="#4" style="top: 100px">link 4</a>
+<ul class="nav"><li>nav item<div>OPEN</div></li></ul>
+</body></html>

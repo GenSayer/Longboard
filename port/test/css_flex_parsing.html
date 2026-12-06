@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>flex parsing</title></head>
+<body>
+<pre id="o"></pre>
+<div id="t"></div>
+<script>
+var t = document.getElementById('t'), out = [], bad = 0;
+function set(p, v) { t.style.cssText = ''; t.style[p] = v; return t.style[p]; }
+function want(p, v, exp) {
+	var got = set(p, v), ok = got === exp;
+	if (!ok) bad++;
+	out.push((ok ? 'ok   ' : 'FAIL ') + p + ': ' + JSON.stringify(v) + ' -> ' + JSON.stringify(got) + (ok ? '' : ' (wanted ' + JSON.stringify(exp) + ')'));
+}
+function comp(p, v, exp) {
+	t.style.cssText = ''; t.style[p] = v;
+	var got = getComputedStyle(t)[p], ok = got === exp;
+	if (!ok) bad++;
+	out.push((ok ? 'ok   ' : 'FAIL ') + 'computed ' + p + ': ' + JSON.stringify(v) + ' -> ' + JSON.stringify(got) + (ok ? '' : ' (wanted ' + JSON.stringify(exp) + ')'));
+}
+/* exponents: accepted, read back as plain numbers */
+want('flexGrow', '23.4e5', '2340000');
+want('flexShrink', '+.678E9', '678000000');
+want('opacity', '1e-1', '0.1');
+want('width', '1e2px', '100px');
+want('flexFlow', 'column nowrap', 'column');
+want('flexFlow', 'wrap row-reverse', 'row-reverse wrap');
+want('flex', '1px', '1 1 1px');
+want('flexGrow', '1e', '');
+want('marginLeft', '2em', '2em');
+want('flex', '1 3px 2', '');
+want('flex', '1 auto 1', '');
+want('flex', '0 2 3', '');
+want('flex', '2 3', '2 3 0%');
+want('flex', '3px 1 2', '1 2 3px');
+want('flexBasis', 'anchor-size(--a width)', '');
+comp('flex', '1', '1 1 0%');
+comp('flex', 'auto', '1 1 auto');
+comp('flex', 'none', '0 0 auto');
+want('order', '999999999', '999999999');
+/* -webkit- legacy aliases */
+t.style.cssText = ''; t.style.setProperty('-webkit-flex', '2');
+out.push((t.style.flex === '2 1 0%' ? 'ok   ' : (bad++, 'FAIL ')) + '-webkit-flex -> flex ' + t.style.flex);
+t.style.cssText = ''; t.style.webkitJustifyContent = 'center';
+out.push((t.style.justifyContent === 'center' && t.style.webkitJustifyContent === 'center' ? 'ok   ' : (bad++, 'FAIL ')) + 'webkitJustifyContent ' + t.style.justifyContent);
+t.style.cssText = '-webkit-align-items: flex-end';
+out.push((getComputedStyle(t).alignItems === 'flex-end' ? 'ok   ' : (bad++, 'FAIL ')) + 'cssText -webkit-align-items computed ' + getComputedStyle(t).alignItems);
+out.push(bad ? 'FAIL ' + bad + ' flex parsing' : 'PASS flex parsing');
+document.getElementById('o').textContent = out.join('\n');
+</script>
+</body></html>

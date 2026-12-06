@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><title>is probe</title>
+<style>
+div { margin: 3px; padding: 3px; background: #f88; }
+:is(#t1) { background: #8e8; }
+.t2:is(.t2) { background: #8e8; }
+.t3:is(.x >>> y, .t3) { background: #8e8; }
+.t4:is(.x > y, .t4) { background: #8e8; }
+.t5:is(.x y, .t5) { background: #8e8; }
+#t6 { background: #8e8; }
+:is(div#t7) { background: #8e8; }
+:is(.t8, #zz) { background: #8e8; }
+</style></head><body>
+<div id="t1">1 :is(#t1)</div>
+<div class="t2">2 .t2:is(.t2)</div>
+<div class="t3">3 .t3:is(.x &gt;&gt;&gt; y, .t3)</div>
+<div class="t4">4 .t4:is(.x &gt; y, .t4)</div>
+<div class="t5">5 .t5:is(.x y, .t5)</div>
+<div id="t6">6 #t6 plain</div>
+<div id="t7">7 :is(div#t7)</div>
+<div class="t8">8 :is(.t8, #zz)</div>
+</body></html>

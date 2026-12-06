@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html style="font-size: 10px"><head><meta charset="utf-8"><title>calc() with % and rem on inline-blocks</title>
+<style>
+body { font-size: 16px; }
+.row { width: 450px; background: #ddd; }
+.t { display: inline-block; text-align: center; width: calc((100% / 9) - (0.8rem)); margin-right: 0.5rem; background: green; }
+.t:last-child { margin-right: 0; }
+.i { width: 100%; height: 100%; }
+.i img { width: 100%; display: block; }
+</style></head>
+<body>
+<p>Nine green tiles in one grey row of 450px, each 42px wide (50 - 8) with
+5px between; each holds a 42px square image. No tile wider than that.</p>
+<div class="row" id="row"></div>
+<pre id="out"></pre>
+<script>
+var svg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="orange"/></svg>');
+var row = document.getElementById('row'), i, h = '';
+for (i = 0; i < 9; i++) h += '<a class="t"><div class="i"><img src="' + svg + '"></div>' + i + '</a>';
+row.innerHTML = h;
+window.addEventListener('load', function () {
+	setTimeout(function () {
+		var a = row.querySelector('.t').getBoundingClientRect(), b = row.querySelector('img').getBoundingClientRect();
+		var s = 'tile ' + Math.round(a.width) + ' img ' + Math.round(b.width) + 'x' + Math.round(b.height);
+		document.getElementById('out').textContent = s;
+		console.error('CALC ' + s);
+	}, 300);
+});
+</script></body></html>

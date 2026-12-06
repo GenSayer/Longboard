@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Inline SVG test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 10px 0 4px 0; }
+.blue { color: #36c; }
+.red { color: #c33; }
+svg.sized { width: 48px; height: 48px; }
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5-5.5-4.5h7z"/></symbol>
+<symbol id="box" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<h2>1 shapes: red circle, green square, blue triangle</h2>
+<svg width="200" height="60">
+<circle cx="30" cy="30" r="25" fill="#c33"/>
+<rect x="70" y="5" width="50" height="50" fill="green"/>
+<polygon points="140,55 165,5 190,55" fill="#36c"/>
+</svg>
+
+<h2>2 currentColor: a blue star, then a red one, inline with text</h2>
+<p>Text <svg class="blue" width="24" height="24" viewBox="0 0 24 24"><use href="#star"/></svg> and
+<svg class="red" width="24" height="24" viewBox="0 0 24 24"><use xlink:href="#star"/></svg> after.</p>
+
+<h2>3 viewBox scaled by CSS to 48px, and a sprite box outline</h2>
+<svg class="sized blue" viewBox="0 0 24 24"><use href="#star"/></svg>
+<svg class="sized red" viewBox="0 0 10 10"><use href="#box"/></svg>
+
+<h2>4 a gradient and text</h2>
+<svg width="220" height="50">
+<defs><linearGradient id="lg"><stop offset="0" stop-color="#fc9"/><stop offset="1" stop-color="#c33"/></linearGradient></defs>
+<rect width="220" height="50" rx="8" fill="url(#lg)"/>
+<text x="20" y="32" font-size="18" fill="white">Inline SVG</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>JPEG XL test</title>
+<style>
+body { font-family: sans-serif; background: #fff; }
+.row { margin: 6px 0; }
+.cell { display: inline-block; vertical-align: top; margin: 4px; text-align: center; font-size: 12px; }
+.check { background-color: #c00; padding: 4px; }
+.scale img { width: 64px; height: 64px; }
+#log { font-family: monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<h3>JPEG XL (jxldec) test</h3>
+<p>Files encoded by libjxl (IrfanView's Jpeg_XL plugin) from images in
+lpng1659/contrib/testpngs and jpeg-10/testimg.jpg. Alpha images sit on red:
+red must show through where the PNG is transparent, same as the PNG.</p>
+
+<div class="row">
+<div class="cell"><img id="p1" src="jxl/photo_q75p.jxl"><br>photo q75 progressive</div>
+<div class="cell"><img id="p2" src="jxl/photo_ll.jxl"><br>photo lossless</div>
+</div>
+
+<div class="row">
+<div class="cell check"><img id="a0" src="jxl/rgb-alpha-8.png"><br>PNG (reference)</div>
+<div class="cell check"><img id="a1" src="jxl/rgb-alpha-8_ll.jxl"><br>alpha lossless</div>
+<div class="cell check"><img id="a2" src="jxl/rgb-alpha-8_q85e9.jxl"><br>alpha lossy</div>
+</div>
+
+<div class="row scale" id="lower">
+<div class="cell"><img id="g1" src="jxl/gray-8_ll.jxl"><br>gray 256x1, scaled</div>
+<div class="cell"><img id="g2" src="jxl/palette-8_q60.jxl"><br>palette q60, scaled</div>
+<div class="cell"><img id="h5" src="data:image/jxl;base64,/woIELASCAgQAFwASxLFgkWAHL0xqnCBCV0qDp901Te/5QM="><br>html5test data: URL (2x2)</div>
+</div>
+
+<div class="row">
+<div class="cell">
+<picture>
+<source srcset="jxl/photo_q75p.jxl" type="image/jxl">
+<img id="pic" src="jxl/rgb-alpha-8.png">
+</picture><br>&lt;picture&gt;: the photo means image/jxl was chosen</div>
+</div>
+
+<div class="row">
+<div class="cell"><img id="big" src="jxl/photo_ll.jxl" width="454" height="298"><br>227x149 photo, lossless, shown at double size</div>
+</div>
+
+<div id="log"></div>
+<script>
+window.onload = function () {
+  var ids = ["p1", "p2", "a0", "a1", "a2", "g1", "g2", "h5", "pic", "big"];
+  var out = [];
+  for (var i = 0; i < ids.length; i++) {
+    var im = document.getElementById(ids[i]);
+    out.push("T " + ids[i] + " " + im.naturalWidth + "x" + im.naturalHeight +
+             " complete=" + im.complete);
+  }
+  document.getElementById("log").innerHTML = out.join("<br>");
+  for (i = 0; i < out.length; i++) console.log(out[i]);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>fullscreen</title>
+<style>
+body { margin: 0; font: 16px sans-serif; }
+#go { position: absolute; left: 20px; top: 20px; width: 200px; height: 40px; }
+#box { position: absolute; left: 20px; top: 80px; width: 160px; height: 90px; background: #36c; color: #fff; }
+#box:fullscreen { background: #c33; }
+</style></head><body>
+<button id="go">Fullscreen</button>
+<div id="box" style="border: 2px solid red">box</div>
+<script>
+/* Fullscreen API test (prefix "F "): nsui.py clicks #go (c:120,40) twice,
+ * the second time leaving with Esc (k:escape). */
+function log(s) { console.error('F ' + s); }
+function check(n, ok, x) { log((ok ? 'ok   ' : 'FAIL ') + n + (x !== undefined ? ' ' + x : '')); }
+var box = document.getElementById('box'), go = document.getElementById('go');
+var de = document.documentElement;
+check('API present', typeof de.requestFullscreen === 'function' && typeof document.exitFullscreen === 'function' &&
+	typeof de.webkitRequestFullscreen === 'function' && 'onfullscreenchange' in document);
+check('enabled, nothing yet', document.fullscreenEnabled === true && document.fullscreenElement === null &&
+	document.fullscreen === false && document.webkitIsFullScreen === false);
+document.exitFullscreen().then(function () { check('exit when not fullscreen rejects', false); },
+	function (e) { check('exit when not fullscreen rejects', e instanceof TypeError); });
+/* not from a user's click or key: refused */
+box.requestFullscreen().then(function () { check('request without user activation refused', false); },
+	function (e) { check('request without user activation refused', e instanceof TypeError && document.fullscreenElement === null); });
+/* probe: does dispatchEvent run document.on<type> for a custom type? */
+var probe = 0;
+document.onnsprobe = function () { probe++; };
+document.body.dispatchEvent(new Event('nsprobe', { bubbles: true }));
+log('probe native on-handler count ' + probe);
+
+var changes = [], docHandler = 0, phase = 0, before = box.getAttribute('style');
+document.onfullscreenchange = function () { docHandler++; };
+document.addEventListener('fullscreenchange', function (e) {
+	changes.push((document.fullscreenElement ? 'in' : 'out') + ':' + (e.target === box ? 'box' : e.target.nodeName));
+	if (document.fullscreenElement === box) {
+		/* (geometry is only answered inside user events here, so the
+		 * applied style is checked; the screenshots show the result) */
+		check('box styled to fill the screen', /position:\s*fixed/.test(box.getAttribute('style')) &&
+			/width:\s*100%/.test(box.getAttribute('style')) && window.innerWidth >= screen.width - 2,
+			window.innerWidth + 'x' + window.innerHeight);
+		if (phase === 1) setTimeout(function () { document.exitFullscreen(); }, 1500);
+	} else {
+		check('style put back', box.getAttribute('style') === before, box.getAttribute('style'));
+		check('fullscreenElement cleared', document.fullscreenElement === null && !document.fullscreen);
+	}
+	if (changes.length === 4) setTimeout(report, 0);
+});
+go.addEventListener('click', function () {
+	phase++;
+	box.requestFullscreen().then(function () { log('request ' + phase + ' resolved'); },
+		function (e) { check('request ' + phase, false, e); });
+});
+var reported = false;
+function report() {
+	if (reported) return;
+	reported = true;
+	log('changes ' + changes.join(','));
+	check('changes', changes.join(',') === 'in:box,out:box,in:box,out:box', changes.join(','));
+	check('document handler once each', docHandler === 4, docHandler);
+	log('done');
+	for (var i = 0; i < 8; i++) console.error('F pad ' + new Array(1500).join('x'));
+}
+setTimeout(report, 30000);
+</script>
+</body></html>

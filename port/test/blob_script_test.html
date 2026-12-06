@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>blob scripts</title></head>
+<body>
+<p>Scripts whose src is a blob: URL (prefix "BS "): served by port/tools/wsecho.py.</p>
+<script>
+var t0 = Date.now(), order = [];
+function ok(c, msg) { console.error('BS ' + (c ? 'ok   ' : 'FAIL ') + msg); }
+function add(code, opts) {
+	var b = new Blob([code], { type: (opts && opts.type) || 'text/javascript' });
+	var u = URL.createObjectURL(b);
+	var s = document.createElement('script');
+	if (opts && opts.module) s.type = 'module';
+	if (opts && opts.revoke) URL.revokeObjectURL(u);
+	s.onload = function () { order.push('load ' + opts.name); };
+	s.onerror = function () { order.push('error ' + opts.name); };
+	s.src = u;
+	document.head.appendChild(s);
+	return s;
+}
+var cs = add('window.classicRan = true; window.classicCurrent = document.currentScript;' +
+	' order.push("run classic");', { name: 'classic' });
+order.push('after insert');
+add('window.moduleRan = true; window.moduleMeta = typeof import.meta; order.push("run module");',
+	{ name: 'module', module: true });
+add('window.revokedRan = true;', { name: 'revoked', revoke: true });
+add('window.uni = "' + String.fromCharCode(233, 8364, 0x4e2d) + '";',
+	{ name: 'unicode', type: 'application/javascript; charset=utf-8' });
+add('throw new Error("blob script threw");', { name: 'throws' });
+
+setTimeout(function () {
+	ok(window.classicRan === true, 'classic blob script runs');
+	ok(order.indexOf('after insert') < order.indexOf('run classic'),
+		'it runs after the inserting script, as an async script');
+	ok(window.classicCurrent === cs, 'document.currentScript is its element');
+	ok(order.indexOf('run classic') < order.indexOf('load classic'), 'load fires after it ran');
+	ok(window.moduleRan === true && window.moduleMeta === 'object', 'module blob script runs');
+	ok(order.indexOf('load module') >= 0, 'module fires load');
+	ok(!window.revokedRan && order.indexOf('error revoked') >= 0,
+		'revoked blob: not run, error fires (' + order.join(', ') + ')');
+	ok(window.uni === String.fromCharCode(233, 8364, 0x4e2d), 'UTF-8 text survives: ' +
+		(window.uni ? escape(window.uni) : window.uni));
+	ok(order.indexOf('load throws') >= 0, 'a script that throws still fires load');
+	console.error('BS order: ' + order.join(', '));
+	console.error('BS done after ' + (Date.now() - t0) + ' ms');
+	for (var i = 0; i < 8; i++) console.error('BS pad ' + new Array(1500).join('x'));
+}, 3000);
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+LIBRARY LBWEBP
+EXPORTS
+	nswebp_version
+	nswebp_info
+	nswebp_decode

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CSS math functions and units</title>
+<style>
+body { font-family: sans-serif; width: 600px; }
+.row { margin: 4px 0; }
+.ref { background: #d00; height: 14px; }
+.t { background: #0a0; height: 14px; position: relative; top: -14px; margin-bottom: -14px; }
+.lbl { font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>min(), max(), clamp(), viewport units</h1>
+<p>Each green bar covers a red bar of the width it should have: no red
+should show. Body is 600px wide.</p>
+
+<div class="lbl">width: min(200px, 50%) = 200px</div>
+<div class="ref" style="width:200px"></div><div class="t" style="width:min(200px, 50%)"></div>
+<div class="lbl">width: min(400px, 50%) = 300px</div>
+<div class="ref" style="width:300px"></div><div class="t" style="width:min(400px, 50%)"></div>
+<div class="lbl">width: max(100px, 25%, 50px) = 150px</div>
+<div class="ref" style="width:150px"></div><div class="t" style="width:max(100px, 25%, 50px)"></div>
+<div class="lbl">width: clamp(50px, 300px, 150px) = 150px</div>
+<div class="ref" style="width:150px"></div><div class="t" style="width:clamp(50px, 300px, 150px)"></div>
+<div class="lbl">width: clamp(250px, 10%, 400px) = 250px</div>
+<div class="ref" style="width:250px"></div><div class="t" style="width:clamp(250px, 10%, 400px)"></div>
+<div class="lbl">width: calc(100px + min(50px, 80px)) = 150px</div>
+<div class="ref" style="width:150px"></div><div class="t" style="width:calc(100px + min(50px, 80px))"></div>
+<div class="lbl">width: calc(2 * (50px + 25px)) = 150px</div>
+<div class="ref" style="width:150px"></div><div class="t" style="width:calc(2 * (50px + 25px))"></div>
+<div class="lbl">width: calc(100% - calc(400px + 50px)) = 150px</div>
+<div class="ref" style="width:150px"></div><div class="t" style="width:calc(100% - calc(400px + 50px))"></div>
+<div class="lbl">padding-left: max(10px, 100px); width 0 = 100px</div>
+<div class="ref" style="width:100px"></div><div class="t" style="width:0; padding-left:max(10px, 100px)"></div>
+<div class="lbl">padding-left: calc(30px + 2 * 35px); width 0 = 100px</div>
+<div class="ref" style="width:100px"></div><div class="t" style="width:0; padding-left:calc(30px + 2 * 35px)"></div>
+<div class="lbl">border-left: calc(50px + 50px) solid; width 0 = 100px</div>
+<div class="ref" style="width:100px"></div><div class="t" style="width:0; border-left:calc(50px + 50px) solid #0a0"></div>
+<div class="lbl">width: 20dvw = 20svw = 20lvw = 20vw</div>
+<div class="ref" style="width:20vw"></div><div class="t" style="width:20dvw"></div>
+<div class="ref" style="width:20vw"></div><div class="t" style="width:20svw"></div>
+<div class="ref" style="width:20vw"></div><div class="t" style="width:20lvw"></div>
+<div class="lbl">font-size: clamp(10px, 50px, 20px): text as tall as the 20px line</div>
+<div class="row"><span style="font-size:20px">Ag 20px</span> <span style="font-size:clamp(10px, 50px, 20px)">Ag clamp</span></div>
+</body>
+</html>

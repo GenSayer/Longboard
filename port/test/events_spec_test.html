@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><title>DOM events as the spec has them</title></head><body>
+<p id="out">running</p>
+<div id="outer"><button id="b" onclick="window.__inline = (window.__inline || 0) + 1">b</button></div>
+<script>
+// Event/EventTarget rewrite (build 152+): listener options, handleEvent,
+// dispatch order, flags, window.event, el.click() and inline handlers
+var res = [], ok = 0, n = 0;
+function eq(what, got, want) {
+	n++;
+	if (got === want) ok++;
+	else res.push(what + ': got ' + String(got) + ' want ' + String(want));
+}
+var b = document.getElementById('b'), outer = document.getElementById('outer'), log = [];
+outer.addEventListener('click', function (e) { log.push('outer-cap ' + e.eventPhase); }, true);
+outer.addEventListener('click', function (e) { log.push('outer-bub ' + e.eventPhase); });
+b.addEventListener('click', function (e) { log.push('b-bub'); });
+b.addEventListener('click', function (e) { log.push('b-cap'); }, { capture: true });
+b.addEventListener('click', function () { log.push('once'); }, { once: true });
+var ac = new AbortController();
+b.addEventListener('click', function () { log.push('signal'); }, { signal: ac.signal });
+b.addEventListener('click', { handleEvent: function (e) { log.push('obj ' + (this.k) + ' ' + (window.event === e)); }, k: 7 });
+var ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+eq('dispatch returns', b.dispatchEvent(ev), true);
+eq('order', log.join(','), 'outer-cap 1,b-cap,b-bub,once,signal,obj 7 true,outer-bub 3');
+eq('inline onclick ran', window.__inline, 1);
+eq('phase after', ev.eventPhase, 0);
+eq('currentTarget after', ev.currentTarget, null);
+eq('target after', ev.target, b);
+ac.abort();
+log = [];
+b.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+eq('once + signal gone', log.join(','), 'outer-cap 1,b-cap,b-bub,obj 7 true,outer-bub 3');
+// stopPropagation in capture stops the rest
+log = [];
+var s = new Event('click', { bubbles: true });
+outer.addEventListener('click', function stopper(e) { e.stopPropagation(); outer.removeEventListener('click', stopper, true); }, true);
+b.dispatchEvent(s);
+eq('stopped at outer capture', log.join(','), 'outer-cap 1');
+// preventDefault, passive, returnValue
+var c = new Event('x', { cancelable: true });
+b.addEventListener('x', function (e) { e.preventDefault(); }, { passive: true });
+eq('passive ignores preventDefault', b.dispatchEvent(c), true);
+var c2 = new Event('y', { cancelable: true });
+b.addEventListener('y', function (e) { e.returnValue = false; });
+eq('returnValue=false cancels', b.dispatchEvent(c2), false);
+eq('defaultPrevented', c2.defaultPrevented, true);
+// document and window get bubbling events, not load
+var seen = [];
+document.addEventListener('z', function () { seen.push('doc'); });
+window.addEventListener('z', function () { seen.push('win'); });
+b.dispatchEvent(new Event('z', { bubbles: true }));
+eq('doc and window in path', seen.join(','), 'doc,win');
+// createEvent + initEvent
+var ce = document.createEvent('Event');
+var threw = '';
+try { b.dispatchEvent(ce); } catch (x) { threw = x.name; }
+eq('uninitialised throws', threw, 'InvalidStateError');
+ce.initEvent('w', true, true);
+var got = 0;
+b.addEventListener('w', function (e) { got = e.cancelable && e.bubbles ? 1 : 2; });
+b.dispatchEvent(ce);
+eq('createEvent+initEvent', got, 1);
+// a throwing listener is reported, the next one still runs
+var errs = 0, after = 0;
+window.addEventListener('error', function (e) { if (/boom/.test(e.message)) { errs++; e.preventDefault(); } });
+b.addEventListener('t', function () { throw new Error('boom'); });
+b.addEventListener('t', function () { after++; });
+b.dispatchEvent(new Event('t'));
+eq('error reported', errs, 1);
+eq('next listener ran', after, 1);
+// el.click() still reaches listeners (the binding's own path)
+var clicks = 0;
+b.addEventListener('click', function () { clicks++; });
+b.click();
+eq('el.click()', clicks, 1);
+eq('window.event outside', window.event, undefined);
+eq('Event() without new', (function () { try { Event('a'); return 'no'; } catch (x) { return x instanceof TypeError; } })(), true);
+eq('CustomEvent detail', new CustomEvent('q', { detail: 5 }).detail, 5);
+document.getElementById('out').textContent = ok + '/' + n + (res.length ? ' FAIL ' + res.join('; ') : ' PASS');
+document.getElementById('out').style.color = res.length ? 'red' : 'green';
+if (res.length) throw new Error('events_spec_test: ' + res.join('; '));
+</script>
+</body></html>

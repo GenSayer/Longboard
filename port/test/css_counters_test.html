@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CSS counters</title>
+<style>
+body { font: 14px Arial, sans-serif; counter-reset: h2; }
+h2 { font-size: 16px; margin: 6px 0; counter-reset: h3; }
+h2::before { counter-increment: h2; content: counter(h2) ". "; }
+h3 { font-size: 14px; margin: 2px 0 2px 16px; }
+h3::before { counter-increment: h3; content: counter(h2) "." counter(h3) " "; }
+ol.n { counter-reset: item; list-style: none; padding-left: 16px; margin: 4px 0; }
+ol.n > li { counter-increment: item; }
+ol.n > li::before { content: counters(item, ".") " "; color: green; }
+.roman { counter-reset: r 3; }
+.roman span { counter-increment: r 2; }
+.roman span::after { content: "[" counter(r, upper-roman) "]"; }
+.alpha::before { counter-reset: a 27; content: counter(a, lower-alpha) " " counter(a, decimal-leading-zero) " " counter(a, lower-greek); }
+a.ext::after { content: " \2197"; color: green; }
+span.tag::before { content: "["; color: green; }
+span.tag::after { content: "]"; color: green; }
+em.e:empty::after { content: "(empty span after)"; color: green; }
+.none::before { content: "missing=" counter(nothere) ";"; }
+p.exp { color: gray; margin: 2px 0 8px; }
+</style>
+</head>
+<body>
+<h2>Intro</h2>
+<h3>Scope</h3>
+<h3>Terms</h3>
+<h2>Details</h2>
+<h3>First</h3>
+<p class="exp">Expected: 1. Intro, 1.1 Scope, 1.2 Terms, 2. Details, 2.1 First</p>
+<ol class="n">
+<li>one
+  <ol class="n"><li>one-one</li><li>one-two</li></ol></li>
+<li>two</li>
+</ol>
+<p class="exp">Expected: 1 one, 1.1 one-one, 1.2 one-two, 2 two (green numbers)</p>
+<div class="roman"><span>a</span> <span>b</span> <span>c</span></div>
+<p class="exp">Expected: a[V] b[VII] c[IX]</p>
+<div class="alpha"></div>
+<p class="exp">Expected: aa 27 κ (lower-greek of 27 is ϰ-style; any Greek letter)</p>
+<div class="none"></div>
+<p class="exp">Expected: missing=0;</p>
+<p>Link <a class="ext" href="#">here</a> and <span class="tag">tagged <b>bold</b> text</span> and <em class="e"></em>.</p>
+<p class="exp">Expected: here↗, [tagged bold text], (empty span after) in green</p>
+</body>
+</html>

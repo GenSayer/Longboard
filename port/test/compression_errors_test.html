@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>CompressionStream errors settle</title></head>
+<body>
+<pre id="out"></pre>
+<script>
+/* A bad chunk or corrupt input must reject both the write and the read
+ * (wpt compression/*-bad-chunks, *-corrupt-input), not leave them pending. */
+var res = [], cases = [
+	['compress undefined', function () { return [new CompressionStream('gzip'), undefined]; }],
+	['compress object', function () { return [new CompressionStream('deflate'), {}]; }],
+	['decompress corrupt', function () { return [new DecompressionStream('deflate'), new Uint8Array([1, 2, 3, 4, 5, 6])]; }]
+];
+function settle(p, ms) {
+	return Promise.race([p.then(function () { return 'resolved'; }, function (e) { return 'rejected ' + (e && e.name); }),
+		new Promise(function (r) { setTimeout(function () { r('PENDING'); }, ms); })]);
+}
+function run(i) {
+	if (i >= cases.length) {
+		document.getElementById('out').textContent = res.join('\n');
+		console.error('CS ' + res.join(' / '));
+		return;
+	}
+	var c = cases[i][1](), s = c[0];
+	var reader = s.readable.getReader(), writer = s.writable.getWriter();
+	var w = writer.write(c[1]), r = reader.read();
+	if (i === 2) writer.close().catch(function () {});
+	Promise.all([settle(w, 1500), settle(r, 1500)]).then(function (a) {
+		res.push(cases[i][0] + ': write ' + a[0] + ', read ' + a[1]);
+		run(i + 1);
+	});
+}
+run(0);
+</script></body></html>

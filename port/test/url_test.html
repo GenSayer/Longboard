@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>URL and URLSearchParams</title>
+<style>
+body { font: 14px sans-serif; }
+.p { padding: 2px 6px; margin: 2px; background: #c33; color: #fff; }
+.p.ok { background: #393; }
+</style>
+</head>
+<body>
+<p>URL and URLSearchParams (browserscore.dev's URLParams extends
+URLSearchParams). Every row should be green; red rows show what came
+back.</p>
+<div id="out"></div>
+<script>
+var out = document.getElementById('out');
+function t(name, f, want) {
+	var d = document.createElement('div'), got;
+	try { got = String(f()); } catch (e) { got = 'threw ' + e; }
+	d.className = got === want ? 'p ok' : 'p';
+	d.textContent = name + ': ' + got + (got === want ? '' : '  (want ' + want + ')');
+	out.appendChild(d);
+}
+t('relative ../', function () {
+	return new URL('../b/c.js?x=1#h', 'https://Example.com:443/a/d/e.html').href;
+}, 'https://example.com/a/b/c.js?x=1#h');
+t('root-relative', function () {
+	return new URL('/z', 'http://h.test:8080/a/b').href;
+}, 'http://h.test:8080/z');
+t('parts', function () {
+	var u = new URL('https://u:p@h.test:8443/p/q?a=1&b=2#f');
+	return [u.protocol, u.username, u.password, u.hostname, u.port, u.host,
+		u.pathname, u.search, u.hash, u.origin].join(' ');
+}, 'https: u p h.test 8443 h.test:8443 /p/q ?a=1&b=2 #f https://h.test:8443');
+t('invalid throws', function () {
+	try { new URL('no scheme'); return 'no throw'; }
+	catch (e) { return e instanceof TypeError; }
+}, 'true');
+t('canParse', function () {
+	return URL.canParse('https://x.test/') + ',' + URL.canParse('nope');
+}, 'true,false');
+t('searchParams get', function () {
+	return new URL('https://x.test/?a=1&a=2&b=x+y%21').searchParams.getAll('a') +
+		'|' + new URL('https://x.test/?a=1&a=2&b=x+y%21').searchParams.get('b');
+}, '1,2|x y!');
+t('searchParams writes back', function () {
+	var u = new URL('https://x.test/p?a=1');
+	u.searchParams.append('c', 'd e');
+	u.searchParams.set('a', '9');
+	return u.href;
+}, 'https://x.test/p?a=9&c=d+e');
+t('search setter updates searchParams', function () {
+	var u = new URL('https://x.test/');
+	var sp = u.searchParams;
+	u.search = '?k=v';
+	return sp.get('k');
+}, 'v');
+t('keys/values/entries', function () {
+	var s = new URLSearchParams('?a=1&b=2&a=3'), k = [], e = [];
+	for (var x of s.keys()) k.push(x);
+	for (var p of s) e.push(p.join('='));
+	return k.join(',') + '|' + Array.from(s.values()).join(',') + '|' + e.join(',');
+}, 'a,b,a|1,2,3|a=1,b=2,a=3');
+t('from object and pairs', function () {
+	return new URLSearchParams({ x: 1, y: 'z' }).toString() + '|' +
+		new URLSearchParams([['p', 'q'], ['p', 'r']]).toString();
+}, 'x=1&y=z|p=q&p=r');
+t('delete, has, sort, size', function () {
+	var s = new URLSearchParams('c=3&a=1&b=2&a=0');
+	s.delete('b');
+	s.sort();
+	return s.toString() + '|' + s.has('a') + s.has('b') + '|' + s.size;
+}, 'a=1&a=0&c=3|truefalse|3');
+t('forEach', function () {
+	var o = [];
+	new URLSearchParams('a=1&b=2').forEach(function (v, k) { o.push(k + v); });
+	return o.join(',');
+}, 'a1,b2');
+t('class extends URLSearchParams', function () {
+	class P extends URLSearchParams {
+		getAny(k) { var v = this.getAll(k); return v.length <= 1 ? v[0] : v; }
+	}
+	var p = new P('?f=1&f=2&g=3');
+	var r = {};
+	for (var k of p.keys()) r[k] = p.getAny(k);
+	return JSON.stringify(r) + (p instanceof URLSearchParams);
+}, '{"f":["1","2"],"g":"3"}true');
+t('names', function () {
+	return URL.name + ' ' + URLSearchParams.name + ' ' +
+		Object.prototype.toString.call(new URL('https://a.test/'));
+}, 'URL URLSearchParams [object URL]');
+</script>
+</body>
+</html>

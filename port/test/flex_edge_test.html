@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Flex edge cases</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 10px 0 2px 0; }
+.f { display: flex; background: #eee; width: 400px; }
+.f > div { background: #9cf; border: 1px solid #036; padding: 2px; }
+#j1 { justify-content: space-between; }
+#j2 { justify-content: center; }
+#j3 { justify-content: flex-end; }
+#o1 > .a { order: 2; } #o1 > .b { order: 1; }
+#g1 > .a { flex: 1; } #g1 > .b { flex: 2; }
+#n1 > .b { margin-left: -20px; background: #fc9; }
+#w1 { flex-wrap: wrap; width: 200px; } #w1 > div { width: 80px; }
+#c1 { flex-direction: column; } #c1 > div { margin-bottom: 4px; }
+#c2 { flex-direction: column; align-items: center; }
+#r1 { flex-direction: row-reverse; }
+#s1 > div { flex-shrink: 0; width: 250px; }
+#m1 > .a { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; }
+#a1 { align-items: center; height: 60px; }
+#a2 { align-items: flex-end; height: 60px; }
+#b1 { flex: 1 1 0; }
+#auto1 > .b { margin-left: auto; }
+#nest > div { display: flex; flex: 1; }
+#nest > div > span { background: #fc9; margin-right: 4px; }
+#img1 img { width: 40px; height: 20px; }
+#g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 400px; background: #eee; }
+#g2 > div { background: #9cf; }
+#g2 > .w { grid-column: span 2; background: #fc9; }
+</style>
+</head>
+<body>
+<h2>1-3 justify-content: space-between, center, flex-end</h2>
+<div class="f" id="j1"><div>a</div><div>b</div><div>c</div></div>
+<div class="f" id="j2"><div>a</div><div>b</div></div>
+<div class="f" id="j3"><div>a</div><div>b</div></div>
+<h2>4 order: B before A</h2>
+<div class="f" id="o1"><div class="a">A</div><div class="b">B</div></div>
+<h2>5 flex 1 and 2: B twice as wide</h2>
+<div class="f" id="g1"><div class="a">A</div><div class="b">B</div></div>
+<h2>6 negative margin: orange overlaps blue by 20px</h2>
+<div class="f" id="n1"><div class="a">AAAAAA</div><div class="b">BBBBBB</div></div>
+<h2>7 wrap: two per row in 200px</h2>
+<div class="f" id="w1"><div>1</div><div>2</div><div>3</div></div>
+<h2>8 column, 9 column centred</h2>
+<div class="f" id="c1"><div>one</div><div>two</div></div>
+<div class="f" id="c2"><div>centred one</div><div>two</div></div>
+<h2>10 row-reverse: 3 2 1 from the right</h2>
+<div class="f" id="r1"><div>1</div><div>2</div><div>3</div></div>
+<h2>11 no shrink: two 250px boxes overflow 400px</h2>
+<div class="f" id="s1"><div>A 250</div><div>B 250</div></div>
+<h2>12 min-width 0 lets the long text be cut</h2>
+<div class="f" id="m1"><div class="a">A very long line of text that would not fit in the flex row at all without being cut off</div><div>end</div></div>
+<h2>13 align centre, 14 align end</h2>
+<div class="f" id="a1"><div>tall<br>box</div><div>mid</div></div>
+<div class="f" id="a2"><div>tall<br>box</div><div>end</div></div>
+<h2>15 margin-left auto pushes B right</h2>
+<div class="f" id="auto1"><div class="a">A</div><div class="b">B</div></div>
+<h2>16 nested flex: spans side by side in each half</h2>
+<div class="f" id="nest"><div><span>a</span><span>b</span></div><div><span>c</span><span>d</span></div></div>
+<h2>17 image items in a row</h2>
+<div class="f" id="img1"><img src="fit_test.png"><img src="fit_test.png"><div>text</div></div>
+<h2>18 grid: two columns, a full width row</h2>
+<div id="g2"><div>1</div><div>2</div><div class="w">wide</div><div>3</div></div>
+</body>
+</html>

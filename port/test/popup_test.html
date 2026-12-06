@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><title>Popup test</title>
+<style>
+body { font: 16px sans-serif; margin: 20px; }
+#load, #click { padding: 6px; margin: 6px 0; background: #eee; }
+#btn { display: inline-block; padding: 10px 20px; background: #36c; color: #fff; }
+</style></head>
+<body>
+<h1>window.open</h1>
+<p>On load, the page calls <code>window.open</code> by itself. With
+Options &gt; Privacy &gt; Block pop-up windows ticked it should report
+<b>blocked</b>; unticked, a new tab opens. A click on the button always
+opens one, as it is a user gesture.</p>
+<div id="load">on load: not run</div>
+<div id="btn">Open a tab</div>
+<div id="click">on click: not run</div>
+<div id="type">typeof window.open: ?</div>
+<script>
+document.getElementById('type').textContent =
+	'typeof window.open: ' + typeof window.open;
+var w = window.open('about:blank');
+document.getElementById('load').textContent =
+	'on load: ' + (w === null ? 'blocked' : 'opened');
+var clicks = 0;
+document.getElementById('btn').addEventListener('click', function (ev) {
+	clicks++;
+	console.log('PROBE click ' + clicks + ' phase ' + ev.eventPhase +
+		' trusted ' + ev.isTrusted + ' tgt ' + (ev.target && ev.target.id));
+	var w2 = clicks === 1 ? window.open('about:credits', '_blank') : 'x';
+	document.getElementById('click').textContent =
+		'on click: ' + (w2 === null ? 'blocked' : 'opened') +
+		', handler ran ' + clicks + ' time(s)';
+});
+</script>
+</body></html>

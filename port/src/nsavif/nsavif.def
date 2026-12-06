@@ -1,0 +1,5 @@
+LIBRARY LBAVIF
+EXPORTS
+	nsavif_version
+	nsavif_info
+	nsavif_decode

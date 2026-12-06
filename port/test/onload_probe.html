@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>onload probe</title>
+<script>
+function mark(id, v) { document.getElementById(id).textContent = v; }
+window.addEventListener('load', function () { mark('a', 'addEventListener load: ran'); });
+window.addEventListener('error', function (e) { mark('e', 'error event: ' + e.message); });
+setTimeout(function () {
+	var d = document.getElementById('box');
+	mark('g', 'offsetWidth after 1 s: ' + d.offsetWidth + ', rect width ' + d.getBoundingClientRect().width);
+	try { null.x; } catch (e) {}
+	setTimeout(function () { undefinedFunctionCall(); }, 0);
+}, 1000);
+</script>
+</head>
+<body onload="mark('b', 'body onload attribute: ran'); mark('c', 'offsetWidth at onload: ' + document.getElementById('box').offsetWidth)">
+<p id="a">addEventListener load: NOT run</p>
+<p id="b">body onload attribute: NOT run</p>
+<p id="c">offsetWidth at onload: ?</p>
+<p id="g">offsetWidth after 1 s: ?</p>
+<p id="e">error event: none</p>
+<div id="box" style="width: 123px; height: 10px; background: green"></div>
+</body>
+</html>

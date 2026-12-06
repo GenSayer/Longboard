@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>performance (timing, marks, observer)</title></head>
+<body>
+<p>Each line should start with PASS.</p>
+<pre id="out">running</pre>
+<script>
+var res = [], fails = 0;
+function ok(name, v, want) {
+	var pass = arguments.length < 3 ? v === true : v === want;
+	if (!pass) fails++;
+	res.push((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' (got ' + v + (arguments.length > 2 ? ', want ' + want : '') + ')'));
+}
+var t0 = performance.now();
+ok('now() small', t0 >= 0 && t0 < 60000);
+ok('timeOrigin + now() ~ Date.now()', Math.abs(performance.timeOrigin + performance.now() - Date.now()) < 1000);
+ok('timing.navigationStart epoch', Math.abs(performance.timing.navigationStart - performance.timeOrigin) < 2);
+var nav = performance.getEntriesByType('navigation')[0];
+ok('navigation entry', !!nav && nav.entryType === 'navigation' && nav.type === 'navigate' && nav instanceof PerformanceNavigationTiming);
+ok('getEntries has navigation', performance.getEntries().indexOf(nav) >= 0);
+var m1 = performance.mark('a');
+ok('mark', m1 instanceof PerformanceMark && m1.entryType === 'mark' && m1.duration === 0);
+performance.mark('b', { detail: { x: 1 } });
+var me = performance.measure('a-b', 'a', 'b');
+ok('measure', me instanceof PerformanceMeasure && me.duration >= 0);
+ok('measure options', performance.measure('opt', { start: 'a', duration: 5 }).duration, 5);
+ok('getEntriesByName', performance.getEntriesByName('a').length, 1);
+ok('detail', performance.getEntriesByName('b')[0].detail.x, 1);
+var err = '';
+try { performance.measure('x', 'nosuchmark'); } catch (e) { err = e.name; }
+ok('unknown mark', err, 'SyntaxError');
+var po = new PerformanceObserver(function (list, obs) {
+	ok('observer list', typeof list.getEntries === 'function' && list instanceof PerformanceObserverEntryList);
+	ok('observer gets mark', list.getEntriesByName('c').length, 1);
+	ok('observer second arg', obs, po);
+	obs.disconnect();
+	done();
+});
+po.observe({ entryTypes: ['mark'] });
+performance.mark('c');
+var buffered = 0;
+new PerformanceObserver(function (l) { buffered += l.getEntries().length; })
+	.observe({ type: 'mark', buffered: true });
+function done() {
+	setTimeout(function () {
+		ok('buffered marks', buffered >= 3);
+		performance.clearMarks('a');
+		ok('clearMarks', performance.getEntriesByName('a').length, 0);
+		window.addEventListener('load', function () {
+			setTimeout(function () {
+				ok('timing.loadEventEnd set', performance.timing.loadEventEnd >= performance.timing.navigationStart);
+				ok('nav duration', nav.duration > 0 || nav.loadEventEnd >= 0);
+				finish();
+			}, 50);
+		});
+		if (document.readyState === 'complete') setTimeout(finish, 100);
+	}, 20);
+}
+var finished = false;
+function finish() {
+	if (finished) return;
+	finished = true;
+	document.getElementById('out').textContent = 'PERF ' + (res.length - fails) + '/' + res.length + '\n' + res.join('\n');
+	for (var i = 0; i < res.length; i++) if (res[i].indexOf('FAIL') === 0) console.error(res[i]);
+	console.error('PERF ' + (res.length - fails) + '/' + res.length);
+}
+</script></body></html>

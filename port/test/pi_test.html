@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><title>Processing instructions</title></head><body>
+<p id="out">running</p>
+<div id="host"></div>
+<script>
+// createProcessingInstruction (build 162+)
+var res = [], ok = 0, n = 0;
+function eq(what, got, want) {
+	n++;
+	if (got === want) ok++;
+	else res.push(what + ': got ' + String(got) + ' want ' + String(want));
+}
+function tryit(what, f, want) {
+	var got;
+	try { got = f(); } catch (e) { got = 'threw ' + e.name + ': ' + e.message; }
+	eq(what, got, want);
+}
+tryit('page PI type', function () { var p = document.createProcessingInstruction('xml-stylesheet', 'href="a"'); return p.nodeType + ' ' + p.target + ' ' + p.data + ' ' + p.nodeName; }, '7 xml-stylesheet href="a" xml-stylesheet');
+tryit('instanceof', function () { var p = document.createProcessingInstruction('t', 'd'); return (p instanceof ProcessingInstruction) + ' ' + (p instanceof CharacterData); }, 'true true');
+tryit('data set', function () { var p = document.createProcessingInstruction('t', 'd'); p.data = 'xyz'; return p.data + ' ' + p.nodeValue + ' ' + p.length; }, 'xyz xyz 3');
+tryit('appendData', function () { var p = document.createProcessingInstruction('t', 'ab'); p.appendData('cd'); return p.data; }, 'abcd');
+tryit('in a tree', function () { var d = document.createElement('div'), p = document.createProcessingInstruction('t', 'd'); d.appendChild(p); return d.firstChild === p && p.parentNode === d; }, true);
+tryit('clone', function () { var p = document.createProcessingInstruction('t', 'd'), c = p.cloneNode(); return c !== p && c.target + c.data; }, 'td');
+tryit('XML doc PI', function () { var x = new Document(), p = x.createProcessingInstruction('a', 'b'); return p.ownerDocument === x && p.target; }, 'a');
+tryit('bad target', function () { try { document.createProcessingInstruction('a b', 'x'); return 'no'; } catch (e) { return e.name; } }, 'InvalidCharacterError');
+tryit('?> in data', function () { try { document.createProcessingInstruction('a', 'x?>'); return 'no'; } catch (e) { return e.name; } }, 'InvalidCharacterError');
+document.getElementById('out').textContent = ok + '/' + n + (res.length ? ' FAIL ' + res.join('; ') : ' PASS');
+document.getElementById('out').style.color = res.length ? 'red' : 'green';
+if (res.length) throw new Error('pi_test: ' + res.join('; '));
+</script>
+</body></html>

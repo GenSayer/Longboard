@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>selector engine probes</title>
+</head>
+<body>
+<div id="w"><table id="tb"><tr id="r1"><th>h</th></tr><tr id="r2"><td>1</td></tr></table>
+<ul id="u"><li class="a">1</li><li>2</li><li class="a b">3</li></ul>
+<p id="p1"><span>s</span></p><p id="p2"></p><input id="cb" type="checkbox" checked><input id="dis" disabled></div>
+<pre id="out"></pre>
+<script>
+var o = [];
+function q(s, ctx) {
+	var c = ctx ? document.getElementById(ctx) : document, r;
+	try {
+		r = c.querySelectorAll(s);
+		o.push((ctx ? ctx + ': ' : '') + s + ' -> ' + r.length + ' [' +
+			Array.prototype.map.call(r, function (e) {
+				return e.id || e.tagName.toLowerCase(); }).join(',') + ']');
+	} catch (e) { o.push(s + ' -> throws ' + e.name); }
+}
+function m(id, s) {
+	var r;
+	try { r = document.getElementById(id).matches(s); }
+	catch (e) { r = 'throws ' + e.name; }
+	o.push(id + '.matches(' + s + ') -> ' + r);
+}
+q(':scope th', 'r1'); q(':scope th', 'r2'); q('th', 'r2');
+q('tr:has(th)'); q('ul > li'); q('li:first-child'); q('li:last-child');
+q('li:nth-child(2)'); q('li:nth-child(odd)'); q('li + li'); q('li ~ .b');
+q('li:not(.a)'); q('li:not(.a, .b)'); q('li:is(.a, .b)'); q('p:empty');
+q('input:checked'); q('input:disabled'); q('li:nth-of-type(1)');
+q('[class|=a]'); q('[class~=b]'); q('div#w > p:first-of-type span');
+q('li:only-child'); q(':root'); q('a:hover'); q('li:last-of-type');
+q('li::before'); q('li:bogus'); q('li[');
+m('r1', ':has(th)'); m('r2', ':has(th)'); m('r2', 'tr:not(:has(th))');
+m('cb', ':checked'); m('p2', 'p:empty'); m('r2', 'table > tr, tr:last-child');
+document.getElementById('out').textContent = o.join('\n');
+</script>
+</body>
+</html>

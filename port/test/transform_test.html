@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Transform test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 14px 0 4px 0; clear: both; }
+.lane { position: relative; height: 70px; background: #eee; }
+.b { width: 80px; height: 40px; background: #9cf; border: 2px solid #036; padding: 4px; }
+.ghost { position: absolute; top: 8px; width: 80px; height: 40px; border: 2px dashed #c33; padding: 4px; }
+#t1 { transform: translateX(100px); }
+#t2 { transform: translate(50px, 10px); }
+#t3 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#s1 { transform: scale(1.5); margin-left: 40px; }
+#s2 { transform: scale(0.5); }
+#m1 { transform: matrix(1, 0, 0, 1, 60, 0); }
+#r1 { transform: rotate(10deg) translateX(30px); }
+.card { display: inline-block; width: 90px; padding: 6px; margin: 6px; background: #fff; border: 1px solid #999; }
+.card:hover, .card.up { transform: translateY(-6px); box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+<h2>1 translateX(100px): blue box starts 100px right of the dashed outline</h2>
+<div class="lane"><div class="ghost" style="left:0"></div><div class="b" id="t1">t1</div></div>
+<h2>2 translate(50px, 10px)</h2>
+<div class="lane"><div class="ghost" style="left:0"></div><div class="b" id="t2">t2</div></div>
+<h2>3 centred with left/top 50% and translate(-50%, -50%)</h2>
+<div class="lane" style="height:90px"><div class="b" id="t3">centred</div></div>
+<h2>4 scale(1.5) about its middle (text larger too), then scale(0.5)</h2>
+<div class="lane" style="height:90px"><div class="b" id="s1">s1 big</div><div class="b" id="s2">s2 small</div></div>
+<h2>5 matrix(1,0,0,1,60,0): 60px right; 6 rotate is ignored, translate still applies</h2>
+<div class="lane"><div class="ghost" style="left:0"></div><div class="b" id="m1">m1</div></div>
+<div class="lane"><div class="ghost" style="left:0"></div><div class="b" id="r1">r1</div></div>
+<h2>7 a lifted card (translateY(-6px) and a shadow)</h2>
+<span class="card">plain</span><span class="card up">lifted</span>
+</body>
+</html>

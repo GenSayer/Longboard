@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><title>Media query units</title>
+<style>
+body { font: 15px sans-serif; margin: 16px; }
+p { padding: 4px 8px; background: #f88; }
+@media (min-width: 300px) { .m1 { background: #8e8; } }
+@media (min-width: 18.75rem) { .m2 { background: #8e8; } }
+@media (min-width: 19rem) { .m3 { background: #8e8; } }
+@media (min-width: 56.25em) { .m4 { background: #8e8; } }
+@media (min-width: 56.25rem) { .m5 { background: #8e8; } }
+@media screen and (min-width: 37.5rem) { .m6 { background: #8e8; } }
+@media (max-width: 10rem) { .m7 { background: #f88 !important; } }
+.m7 { background: #8e8; }
+</style></head>
+<body>
+<p>In a window wider than 900px every row should be green.</p>
+<p class="m1">1 min-width: 300px</p>
+<p class="m2">2 min-width: 18.75rem</p>
+<p class="m3">3 min-width: 19rem</p>
+<p class="m4">4 min-width: 56.25em</p>
+<p class="m5">5 min-width: 56.25rem</p>
+<p class="m6">6 screen and (min-width: 37.5rem)</p>
+<p class="m7">7 max-width: 10rem doesn't match</p>
+</body></html>

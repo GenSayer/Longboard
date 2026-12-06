@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Logical borders</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; }
+.b { width: 120px; height: 30px; margin: 6px 0; background: #eee; }
+.ref { display: inline-block; vertical-align: top; margin-right: 20px; }
+</style>
+</head>
+<body>
+<h1>Logical border, radius and overflow properties</h1>
+<p>Left column: logical properties. Right column: the physical ones they
+stand for (left-to-right, horizontal text). Each pair should match.</p>
+<div class="ref">
+<div class="b" style="border-inline-start: 10px solid green">inline-start</div>
+<div class="b" style="border-block-end: 6px dashed blue">block-end</div>
+<div class="b" style="border-inline: 4px solid red">inline</div>
+<div class="b" style="border-block-width: 2px 8px; border-block-style: solid; border-block-color: green purple">block w/s/c</div>
+<div class="b" style="border: 2px solid black; border-start-end-radius: 15px; border-end-start-radius: 15px">radius</div>
+<div class="b" style="overflow-block: hidden; height: 16px">overflow-block hides this second line of text here</div>
+</div><div class="ref">
+<div class="b" style="border-left: 10px solid green">inline-start</div>
+<div class="b" style="border-bottom: 6px dashed blue">block-end</div>
+<div class="b" style="border-left: 4px solid red; border-right: 4px solid red">inline</div>
+<div class="b" style="border-top: 2px solid green; border-bottom: 8px solid purple">block w/s/c</div>
+<div class="b" style="border: 2px solid black; border-top-right-radius: 15px; border-bottom-left-radius: 15px">radius</div>
+<div class="b" style="overflow-y: hidden; height: 16px">overflow-block hides this second line of text here</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><title>html5 batch 1</title></head>
+<body>
+<h1>crypto.subtle.digest, Streams, IndexedDB, XHR2</h1>
+<pre id="out"></pre>
+<script>
+var out = document.getElementById('out');
+function log(s) { out.textContent += s + '\n'; console.error('B1 ' + s); }
+function hex(b) {
+	var u = new Uint8Array(b), s = '', i;
+	for (i = 0; i < u.length; i++) s += (u[i] < 16 ? '0' : '') + u[i].toString(16);
+	return s;
+}
+function check(name, ok) { log((ok ? 'ok   ' : 'FAIL ') + name); }
+var abc = new Uint8Array([97, 98, 99]);
+crypto.subtle.digest('SHA-256', abc).then(function (b) {
+	check('sha256(abc)', hex(b) === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+crypto.subtle.digest({ name: 'SHA-1' }, abc.buffer).then(function (b) {
+	check('sha1(abc)', hex(b) === 'a9993e364706816aba3e25717850c26c9cd0d89d');
+});
+crypto.subtle.digest('SHA-512', new Uint8Array(0)).then(function (b) {
+	check('sha512 length', b.byteLength === 64);
+});
+crypto.subtle.digest('MD5', abc).then(function () { check('md5 rejected', false); },
+	function (e) { check('md5 rejected (' + e.name + ')', e.name === 'NotSupportedError'); });
+new Blob(['hi']).stream().getReader().read().then(function (r) {
+	check('Blob.stream', r.value && r.value.length === 2 && r.value[0] === 104);
+});
+var rq = indexedDB.open('b1', 1);
+rq.onupgradeneeded = function () { rq.result.createObjectStore('s'); };
+rq.onerror = function () { log('idb open error ' + rq.error.name); };
+rq.onsuccess = function () {
+	log('idb open ok');
+	var t = rq.result.transaction('s', 'readwrite');
+	t.objectStore('s').put({ a: [1, 2] }, 'k');
+	t.objectStore('s').get('k').onsuccess = function (e) {
+		check('idb roundtrip', e.target.result.a[1] === 2);
+	};
+};
+var x = new XMLHttpRequest();
+x.open('GET', 'h5_batch1_test.html');
+x.responseType = 'arraybuffer';
+x.onreadystatechange = function () { log('rs ' + x.readyState + ' ' + typeof x.response); };
+x.onload = function () {
+	log('onload');
+	var u = new Uint8Array(x.response);
+	check('xhr arraybuffer', x.response instanceof ArrayBuffer && u[0] === 60 && u[1] === 33);
+	setTimeout(function () {
+		log('done');
+		for (var i = 0; i < 8; i++) console.error('B1 pad ' + new Array(1500).join('x'));
+	}, 300);
+};
+x.send();
+</script>
+</body></html>

@@ -1,0 +1,44 @@
+# libwebp: changes for the NetSurf legacy-Windows port
+
+This tree is MacSurf's import of libwebp v1.6.0 (see README.macos9 and
+SOURCE-MANIFEST), changed for MSVC 4.x - current and for NT on every CPU.
+It is not a git checkout, so the changes are listed here.
+
+- **`h/macwebp_types.h`:**
+  - The MSVC branch typedef'd `uint64_t` as `long long`, which MSVC 4/6
+    lack. It now uses the compiler's `stdint.h` (VS2010+) or the port's
+    (when `ns_c89.h` is in force), and otherwise falls back to `__int64`.
+    This also stops the typedefs clashing with the port's `stdint.h`.
+  - `WEBP_INLINE` is `__inline` before VC6.
+  - New macro `WEBP_U64C(x)` spells a 64-bit unsigned constant:
+    `NS_U64C(x)` under the port, `x##ui64` for MSVC before 2005, and
+    `x##ULL` otherwise.
+- **All 31 `ULL`/`ull` constants** in `c/` and `h/` are now `WEBP_U64C()`.
+- **`h/macwebp_utils.h`:** `WEBP_MAX_ALLOCABLE_MEMORY` was chosen with
+  `#if SIZE_MAX > (1ULL << 34)`, a 64-bit constant in `#if`. Windows now
+  decides by `_WIN64`/`_WIN32`; other systems use
+  `SIZE_MAX / 4 > 0xffffffffUL`, which needs only 32-bit arithmetic. The
+  values are unchanged.
+- **`h/macwebp_cpu.h`:**
+  - **Endianness:** `_M_PPC` no longer implies big-endian. Windows NT for
+    PowerPC runs little-endian; only the Xbox 360 (`_M_PPCBE`, or `_M_PPC`
+    with `_XBOX`) is big-endian.
+  - **`WEBP_DSP_INIT`:** its "not yet initialised" sentinel was the address
+    of a data object cast to a function pointer, which C89 doesn't allow.
+    It is now `(VP8CPUInfo)1`.
+- **`c/macwebp_lossless.c`:** an empty macro argument (the storage class of
+  `VP8LColorIndexInverseTransformAlpha`, undefined behaviour in C89) is now
+  `extern`, which gives the same linkage.
+- **`c/macwebp_dec.c` (`VE4_C`):** a non-constant aggregate initializer is
+  now four assignments.
+
+## Verification
+
+Built with `gcc -m32 -O2 -DNDEBUG`, all 31 objects compile to the same
+machine code as the unmodified MacSurf copy. The only data difference is
+the `WEBP_DSP_INIT` sentinel's initial value, in the 8 objects that use it.
+
+Decoding was first tested on 2026-11-04, in netsurf.exe (MSVC 4.1), with
+Google's WebP sample gallery (gstatic.com/webp/gallery and gallery3): two
+lossy images, two lossless and two lossy with alpha all drew correctly,
+alpha included.

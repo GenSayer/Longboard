@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><title>Ghost test</title>
+<style>
+body { font: 14px sans-serif; margin: 0; background: #eef5c8; }
+#page { width: 700px; margin: 0 auto; padding: 20px; background: rgba(255,255,255,0.85); position: relative; }
+.icon { position: relative; text-decoration: none; }
+.wof_col { float: left; width: 33%; overflow: hidden; white-space: nowrap; line-height: 100%; }
+.wof_col a { white-space: nowrap; overflow: hidden; display: inline-block; font-size: 14.5px; }
+.wof_col img { width: 20px; height: 20px; vertical-align: middle; }
+</style></head>
+<body><div id="page">
+<p>Each name should appear once, with no faint copies beside or above it.</p>
+<div id="wof">
+<div class="wof_col" id="c1"></div><div class="wof_col" id="c2"></div><div class="wof_col" id="c3"></div>
+</div>
+<br style="clear:both">
+</div>
+<script>
+var names = 'alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec romeo sierra tango'.split(' ');
+for (var c = 1; c <= 3; c++) {
+	var h = '';
+	for (var i = 0; i < names.length; i++)
+		h += '<br><a href="#"><img class="icon" src="fit_test.png" alt="">' + names[i] + c + '</a>';
+	document.getElementById('c' + c).innerHTML = h;
+}
+</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CSS variables test</title>
+<style>
+:root { --good: #9f9; --bad: #f99; --pad: 6px; --w: 200px; --cols: 1fr 1fr; --font: bold; }
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+.t { background: var(--bad); padding: 2px; margin: 2px; width: 500px; }
+
+/* 1 plain use */
+#t1 { background: var(--good); }
+/* 2 fallback, name missing */
+#t2 { background: var(--none, #9f9); }
+/* 3 fallback not used */
+#t3 { background: var(--good, #f99); }
+/* 4 nested fallback */
+#t4 { background: var(--no1, var(--no2, var(--good))); }
+/* 5 reference chain, defined after use */
+#t5 { --a: var(--b); --b: var(--good); background: var(--a); }
+/* 6 inherited from a matching ancestor only */
+.scope { --s: #9f9; }
+.other { --s: #f99; }
+#t6 { background: var(--s); }
+/* 7 redefined on the element beats inherited */
+#t7p { --c: #f99; }
+#t7 { --c: #9f9; background: var(--c); }
+/* 8 substituted where declared: child's --d does not change parent's --e */
+#t8p { --d: #9f9; --e: var(--d); }
+#t8 { --d: #f99; background: var(--e); }
+/* 9 cycle takes the fallback */
+#t9 { --x: var(--y); --y: var(--x); background: var(--x, #9f9); }
+/* 10 higher specificity definition wins whatever the order */
+#t10 { --w1: #9f9; }
+.t10 { --w1: #f99; background: var(--w1); }
+/* 11 progressive enhancement: var after a plain value */
+#t11 { background: #f99; background: var(--good); }
+/* 12 plain value in a later rule of equal specificity beats var */
+.t12 { background: var(--bad); }
+.t12 { background: #9f9; }
+/* 13 unresolvable var is dropped, a lower rule stays */
+.t13 { background: #9f9; }
+#t13 { background: var(--none); }
+/* 14 in a shorthand, with a length */
+#t14 { background: var(--good); padding: var(--pad) 0; border: 1px solid var(--dark, black); }
+/* 15 in calc */
+#t15 { background: var(--good); width: calc(var(--w) * 2); }
+/* 16 grid tracks */
+#t16 { display: grid; grid-template-columns: var(--cols); background: var(--good); }
+/* 17 !important on a var declaration */
+#t17 { background: #f99; }
+.t17 { background: var(--good) !important; }
+/* 18 @media scope */
+@media print { #t18 { --m: #f99; } }
+@media screen { #t18 { --m: #9f9; } }
+#t18 { background: var(--m); }
+/* 19 ident value, and a pseudo element */
+#t19 { font-weight: var(--font); background: var(--good); }
+#t19:after { content: " after"; color: var(--p, green); }
+/* 20 inline definition, used by a child */
+#t20 { background: var(--inl); }
+/* 21 name is case sensitive */
+#t21 { --Case: #9f9; --case: #f99; background: var(--Case); }
+/* 22 siblings with different inline values do not share */
+.t22 { background: var(--sib); }
+/* 23 !important definition */
+#t23 { --imp: #f99; }
+.t23 { --imp: #9f9 !important; background: var(--imp); }
+/* 24 no var() at all still fine next to the rest */
+#t24 { background: #9f9; }
+</style>
+</head>
+<body>
+<p>Every line should be green.  Red is a failure.</p>
+<div class="t" id="t1">1 plain</div>
+<div class="t" id="t2">2 fallback</div>
+<div class="t" id="t3">3 fallback unused</div>
+<div class="t" id="t4">4 nested fallback</div>
+<div class="t" id="t5">5 chain, defined later</div>
+<div class="scope"><div class="t" id="t6">6 from matching ancestor</div></div>
+<div id="t7p"><div class="t" id="t7">7 own value</div></div>
+<div id="t8p"><div class="t" id="t8">8 substituted where declared</div></div>
+<div class="t" id="t9">9 cycle uses fallback</div>
+<div class="t t10" id="t10">10 specificity of definition</div>
+<div class="t" id="t11">11 var after plain</div>
+<div class="t t12">12 plain after var, same specificity</div>
+<div class="t t13" id="t13">13 unresolved var dropped</div>
+<div class="t" id="t14">14 shorthand: taller, black border</div>
+<div class="t" id="t15">15 calc: 400px wide</div>
+<div class="t" id="t16"><span>16 grid</span><span>second column</span></div>
+<div class="t t17" id="t17">17 important var</div>
+<div class="t" id="t18">18 media scope</div>
+<div class="t" id="t19">19 bold, then green after</div>
+<div style="--inl: #9f9"><div class="t" id="t20">20 inline definition on parent</div></div>
+<div class="t" id="t21">21 case sensitive</div>
+<div style="--sib: #9f9"><div class="t t22">22 first sibling scope</div></div>
+<div style="--sib: #9f9"><div class="t t22">22 second sibling scope</div></div>
+<div class="t t23" id="t23">23 important definition</div>
+<div class="t" id="t24">24 plain</div>
+<div style="--bg: #9f9; background: var(--bg)" class="t">25 inline definition and use</div>
+</body>
+</html>

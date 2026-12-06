@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><title>URL attribute reflection</title>
+<base href="http://example.org/dir/page.html">
+</head><body>
+<p id="out">running</p>
+<a id="a" href="../x/y.html?q#f">a</a>
+<img id="i" src="pic.png" alt="">
+<script>
+// URL attributes return the resolved URL (WHATWG URL parser, build 146+)
+var res = [], ok = 0, n = 0;
+function eq(what, got, want) {
+	n++;
+	if (got === want) ok++;
+	else res.push(what + ': got ' + JSON.stringify(got) + ' want ' + JSON.stringify(want));
+}
+var a = document.getElementById('a');
+eq('a.href', a.href, 'http://example.org/x/y.html?q#f');
+eq('img.src', document.getElementById('i').src, 'http://example.org/dir/pic.png');
+var c = document.createElement('a');
+c.href = 'http://0300.168.0xF0';
+eq('created a.href', c.href, 'http://192.168.0.240/');
+c.setAttribute('href', 'http://ex ample.org/');
+eq('bad a.href', c.href, 'http://ex ample.org/');
+eq('no href', document.createElement('a').href, '');
+eq('form.action', document.createElement('form').action, document.URL);
+eq('proto own', Object.getOwnPropertyDescriptor(HTMLAnchorElement.prototype, 'href') ? 'yes' : 'no', 'yes');
+eq('a proto', Object.getPrototypeOf(a) === HTMLAnchorElement.prototype, true);
+document.getElementById('out').textContent = ok + '/' + n + (res.length ? ' FAIL ' + res.join('; ') : ' PASS');
+document.getElementById('out').style.color = res.length ? 'red' : 'green';
+if (res.length) throw new Error('url_reflect_test: ' + res.join('; '));
+</script>
+</body></html>

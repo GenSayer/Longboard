@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Script diagnostics</title>
+</head>
+<body>
+<p>Run with --js_diag_log=FILE: the file should get a console.error, a
+console.warn, a failed assertion, an uncaught TypeError with its stack, an
+unhandled rejection and a failed image load. Nothing on this page turns red.</p>
+<img src="does-not-exist.png" alt="">
+<script>
+console.error('diag test: console.error', { a: 1 });
+console.warn('diag test: console.warn');
+console.assert(1 === 2, 'diag test: assertion');
+Promise.reject(new Error('diag test: rejected'));
+setTimeout(function () { null.f(); }, 10);
+</script>
+</body>
+</html>

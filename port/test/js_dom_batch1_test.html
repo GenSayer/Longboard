@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>JS phase batch 1: DOM members</title>
+<style>#box { position: absolute; left: 400px; top: 10px; width: 50px; height: 50px; background: #ccc; }</style>
+</head><body>
+<div id="box"></div>
+<p id="p1">Hello <b>bold</b> world</p>
+<div id="it">line one<br>line two<p>para</p><span style="display:none">hidden</span><script>/* x */</script>end</div>
+<form id="f" action="about:blank"><input name="q" value="v1"><input name="r" type="checkbox" checked>
+<select id="s" name="s"><option value="a">One</option><option selected>  Two
+ words </option><optgroup label="g"><option>Three</option></optgroup></select>
+<textarea name="t">tx</textarea><button id="btn">go</button></form>
+<input form="f" name="outside" value="o">
+<a id="a" href="http://user:pw@example.com:8080/p/q?x=1#h">link</a>
+<table id="tb"><thead><tr><th>h</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></tbody></table>
+<h2 id="h">heading</h2>
+<template id="tpl"><li class="x">item</li></template>
+<pre id="out"></pre>
+<script>
+/* run after layout: elementFromPoint and checkVisibility need boxes */
+window.addEventListener('load', function () {
+window.B1TRACE = /trace/.test(location.search);
+var res = [], fails = 0;
+function ok(name, v, want) {
+	var pass = arguments.length < 3 ? !!v : v === want;
+	if (!pass) fails++;
+	res.push((pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' (got ' + String(v) + (arguments.length > 2 ? ', want ' + String(want) : '') + ')'));
+}
+function t(name, f) {
+	if (window.B1TRACE) console.error('start ' + name);
+	try { f(); } catch (e) { fails++; res.push('FAIL ' + name + ' threw ' + e); }
+}
+t('text nodes', function () {
+	var p = document.createElement('p'), a = document.createTextNode('abc');
+	p.appendChild(a);
+	ok('length', a.length, 3);
+	a.appendData('def'); ok('appendData', a.data, 'abcdef');
+	a.insertData(1, 'X'); ok('insertData', a.data, 'aXbcdef');
+	a.deleteData(1, 1); ok('deleteData', a.data, 'abcdef');
+	a.replaceData(0, 2, 'Z'); ok('replaceData', a.data, 'Zcdef');
+	ok('substringData', a.substringData(1, 2), 'cd');
+	var b = a.splitText(2);
+	ok('splitText', a.data + '|' + b.data + '|' + p.childNodes.length, 'Zc|def|2');
+	ok('wholeText', b.wholeText, 'Zcdef');
+	b.before('[');
+	b.after(']');
+	ok('before/after', p.textContent, 'Zc[def]');
+	b.replaceWith('D');
+	ok('replaceWith', p.textContent, 'Zc[D]');
+	a.remove();
+	ok('remove', p.textContent, '[D]');
+	ok('nextElementSibling', a.nextElementSibling, null);
+});
+t('Node', function () {
+	ok('DOCUMENT_POSITION_FOLLOWING', Node.DOCUMENT_POSITION_FOLLOWING, 4);
+	var p = document.getElementById('p1'), t1 = p.firstChild, t2 = p.lastChild;
+	ok('cdp text', t1.compareDocumentPosition(t2) & 4, 4);
+	ok('cdp contains', t1.compareDocumentPosition(p) & 8, 8);
+	ok('nodeValue el', p.nodeValue, null);
+	ok('baseURI', typeof p.baseURI === 'string' && p.baseURI.length > 0);
+	ok('lookupNamespaceURI', p.lookupNamespaceURI(null), 'http://www.w3.org/1999/xhtml');
+});
+t('Element', function () {
+	var p = document.getElementById('p1');
+	ok('localName', p.localName, 'p');
+	ok('hasAttributes', p.hasAttributes(), true);
+	ok('getAttributeNode', p.getAttributeNode('id').value, 'p1');
+	ok('getAttributeNS', p.getAttributeNS(null, 'id'), 'p1');
+	ok('clientLeft', typeof p.clientLeft, 'number');
+	ok('checkVisibility', p.checkVisibility(), true);
+	ok('h2 instanceof HTMLHeadingElement', document.getElementById('h') instanceof HTMLHeadingElement);
+	ok('tbody instanceof HTMLTableSectionElement',
+		document.querySelector('tbody') instanceof HTMLTableSectionElement);
+});
+t('classList', function () {
+	var d = document.createElement('div');
+	d.className = 'a b';
+	var c = d.classList;
+	ok('length', c.length, 2);
+	ok('item', c.item(1), 'b');
+	ok('index', c[0], 'a');
+	c.add('x.y', 'c');
+	c.remove('x.y');
+	ok('regex chars', d.className, 'a b c');
+	ok('replace', c.replace('b', 'z') && d.className, 'a z c');
+	ok('toggle force', c.toggle('a', true), true);
+	var a = [];
+	c.forEach(function (x) { a.push(x); });
+	ok('forEach', a.join(), 'a,z,c');
+	ok('spread', Array.from(c).join(), 'a,z,c');
+	ok('instanceof', c instanceof DOMTokenList);
+	ok('value', c.value, 'a z c');
+});
+t('Range', function () {
+	var p = document.getElementById('p1'), r = document.createRange();
+	ok('instanceof', r instanceof Range);
+	ok('new Range', new Range().collapsed, true);
+	r.selectNodeContents(p);
+	ok('toString', r.toString(), 'Hello bold world');
+	r.setStart(p.firstChild, 2);
+	r.setEnd(p.lastChild, 3);
+	ok('partial toString', r.toString(), 'llo bold wo');
+	var f = r.cloneContents();
+	ok('cloneContents', f.childNodes.length + ':' + f.textContent, '3:llo bold wo');
+	ok('collapsed', r.collapsed, false);
+	ok('commonAncestor', r.commonAncestorContainer, p);
+	var r2 = r.cloneRange();
+	r2.collapse(true);
+	ok('compareBoundaryPoints', r.compareBoundaryPoints(Range.END_TO_END, r2), 1);
+	ok('comparePoint', r.comparePoint(p.firstChild, 0), -1);
+	ok('isPointInRange', r.isPointInRange(p.querySelector('b').firstChild, 1), true);
+	ok('intersectsNode', r.intersectsNode(p.querySelector('b')), true);
+	var d = document.createElement('div');
+	d.innerHTML = '<i>abc</i>def';
+	var r3 = document.createRange();
+	r3.setStart(d.firstChild.firstChild, 1);
+	r3.setEnd(d.lastChild, 2);
+	var ex = r3.extractContents();
+	ok('extractContents', d.innerHTML.toLowerCase() + '|' + ex.textContent, '<i>a</i>f|bcde');
+	r3.insertNode(document.createElement('hr'));
+	ok('insertNode', d.innerHTML.toLowerCase(), '<i>a</i><hr>f');
+	var cf = r3.createContextualFragment('<b>x</b>y');
+	ok('createContextualFragment', cf.childNodes.length, 2);
+	var r4 = document.createRange();
+	r4.selectNodeContents(d);
+	r4.deleteContents();
+	ok('deleteContents', d.childNodes.length, 0);
+	var sr = new StaticRange({ startContainer: p, startOffset: 0, endContainer: p, endOffset: 1 });
+	ok('StaticRange', sr.endOffset === 1 && sr instanceof AbstractRange);
+});
+t('events', function () {
+	var e = new Event('x', { bubbles: true });
+	ok('isTrusted', e.isTrusted, false);
+	ok('timeStamp', typeof e.timeStamp, 'number');
+	ok('eventPhase', e.eventPhase, 0);
+	ok('returnValue', e.returnValue, true);
+	var seen = 0, d = document.createElement('div'), c = document.createElement('span');
+	d.appendChild(c);
+	document.body.appendChild(d);
+	d.addEventListener('x', function () { seen++; });
+	c.addEventListener('x', function (ev) { ev.cancelBubble = true; });
+	c.dispatchEvent(e);
+	ok('cancelBubble stops', seen, 0);
+	d.remove();
+	var m = new MouseEvent('click', { clientX: 5, clientY: 7 });
+	ok('MouseEvent x/pageX', m.x + ',' + m.pageX, '5,' + (5 + window.scrollX));
+	ok('getModifierState', m.getModifierState('Shift'), false);
+	ok('KeyboardEvent const', KeyboardEvent.DOM_KEY_LOCATION_NUMPAD, 3);
+	var w = new WheelEvent('wheel', { deltaY: 3 });
+	ok('WheelEvent', w.deltaY === 3 && w instanceof MouseEvent && w instanceof WheelEvent);
+	var pe = new ProgressEvent('progress', { loaded: 4, total: 8, lengthComputable: true });
+	ok('ProgressEvent', pe.loaded + '/' + pe.total + ' ' + (pe instanceof Event), '4/8 true');
+	ok('PopStateEvent', new PopStateEvent('popstate', { state: 1 }).state, 1);
+	ok('ErrorEvent', new ErrorEvent('error', { message: 'm' }).message, 'm');
+	var ce = document.createEvent('Event');
+	ce.initEvent('y', true, true);
+	ok('initEvent', ce.type + ce.bubbles, 'ytrue');
+	ok('CustomEvent detail', new CustomEvent('z').detail, null);
+	var hit = 0, el = document.createElement('div');
+	el.onpointerdown = function () { hit++; };
+	el.dispatchEvent(new Event('pointerdown'));
+	ok('onpointerdown', hit + ':' + ('onpointerdown' in el) + ':' + ('ontransitionend' in el), '1:true:true');
+});
+t('forms', function () {
+	var f = document.getElementById('f'), s = document.getElementById('s');
+	ok('elements.length', f.elements.length, 6);
+	ok('form.length', f.length, 6);
+	ok('elements.q', f.elements.q && f.elements.q.value, 'v1');
+	ok('elements form attr', f.elements.namedItem('outside') && f.elements.namedItem('outside').value, 'o');
+	ok('options.length', s.options.length, 3);
+	ok('selectedIndex', s.selectedIndex, 1);
+	ok('option text', s.options[1].text, 'Two words');
+	ok('option value from text', s.value, 'Two words');
+	s.value = 'a';
+	ok('value set', s.selectedIndex + ':' + s.options[1].selected, '0:false');
+	s.selectedIndex = 2;
+	ok('selectedIndex set', s.value, 'Three');
+	ok('option index', s.options[2].index, 2);
+	ok('selectedOptions', s.selectedOptions.length, 1);
+	var o = new Option('Four', '4');
+	s.add(o);
+	ok('add/new Option', s.length + ':' + s.options[3].value, '4:4');
+	s.remove(3);
+	ok('remove(i)', s.length, 3);
+	ok('type', s.type, 'select-one');
+	ok('defaultValue', f.elements.q.defaultValue, 'v1');
+	ok('defaultChecked', f.elements.r.defaultChecked, true);
+	ok('input.form', f.elements.q.form, f);
+	ok('enctype', f.enctype, 'application/x-www-form-urlencoded');
+	ok('submit fn', typeof f.submit + typeof f.requestSubmit + typeof f.reset, 'functionfunctionfunction');
+	var ta = f.elements.t;
+	ta.setSelectionRange(0, 1);
+	ok('selection', ta.selectionStart + ':' + ta.selectionEnd, '0:1');
+	ok('button type', document.getElementById('btn').type, 'submit');
+});
+t('anchors', function () {
+	var a = document.getElementById('a');
+	ok('host', a.host, 'example.com:8080');
+	ok('hostname', a.hostname, 'example.com');
+	ok('pathname', a.pathname, '/p/q');
+	ok('search', a.search, '?x=1');
+	ok('hash', a.hash, '#h');
+	ok('origin', a.origin, 'http://example.com:8080');
+	ok('username', a.username, 'user');
+	a.hash = 'z';
+	ok('hash set', a.getAttribute('href').slice(-2), '#z');
+	ok('relList', a.relList.length, 0);
+	ok('text', a.text, 'link');
+});
+t('tables', function () {
+	var tb = document.getElementById('tb');
+	ok('rows', tb.rows.length, 3);
+	ok('tBodies', tb.tBodies.length, 1);
+	ok('tHead', !!tb.tHead);
+	ok('cells', tb.rows[1].cells.length, 2);
+	ok('rowIndex', tb.rows[2].rowIndex, 2);
+	ok('cellIndex', tb.rows[1].cells[1].cellIndex, 1);
+});
+t('innerText', function () {
+	ok('innerText', document.getElementById('it').innerText, 'line one\nline two\npara\n\nend');
+	ok('innerText p', document.getElementById('p1').innerText, 'Hello bold world');
+	var d = document.createElement('div');
+	document.body.appendChild(d);
+	d.innerText = 'a\nb';
+	ok('innerText set', d.innerHTML.toLowerCase(), 'a<br>b');
+	d.remove();
+});
+t('geometry', function () {
+	var r = document.getElementById('box').getBoundingClientRect();
+	ok('DOMRect from getBoundingClientRect', r instanceof DOMRect && r instanceof DOMRectReadOnly);
+	ok('DOMRect ctor', new DOMRect(1, 2, 3, 4).right, 4);
+	var m = new DOMMatrix('translate(10px, 20px) scale(2)');
+	ok('DOMMatrix parse', m.e + ',' + m.f + ',' + m.a, '10,20,2');
+	ok('DOMMatrix 2d string', new DOMMatrix([1, 0, 0, 1, 5, 6]).toString(), 'matrix(1, 0, 0, 1, 5, 6)');
+	var p = m.transformPoint(new DOMPoint(1, 1));
+	ok('transformPoint', p.x + ',' + p.y, '12,22');
+	ok('inverse', m.inverse().multiply(m).isIdentity, true);
+	ok('WebKitCSSMatrix', typeof WebKitCSSMatrix, 'function');
+	var e = document.elementFromPoint(r.left + 5, r.top + 5);
+	ok('elementFromPoint', e && e.id, 'box');
+	ok('elementsFromPoint', document.elementsFromPoint(r.left + 5, r.top + 5).indexOf(document.body) > 0);
+});
+t('interfaces and globals', function () {
+	ok('Navigator', navigator instanceof Navigator);
+	ok('Location', location instanceof Location);
+	ok('Storage', localStorage instanceof Storage);
+	ok('plugins', navigator.plugins.length + ':' + (navigator.plugins instanceof PluginArray), '0:true');
+	ok('webdriver', navigator.webdriver, false);
+	ok('doctype', document.doctype instanceof DocumentType);
+	ok('characterSet', document.characterSet, 'UTF-8');
+	ok('console.group', typeof console.group + typeof console.time + typeof console.table, 'functionfunctionfunction');
+	ok('visualViewport', visualViewport.width, window.innerWidth);
+	ok('scheduler', typeof scheduler.postTask, 'function');
+	ok('isSecureContext', typeof isSecureContext, 'boolean');
+	ok('AbortSignal.any', typeof AbortSignal.any, 'function');
+	var tpl = document.getElementById('tpl');
+	var n = document.importNode(tpl.content, true);
+	ok('importNode', n.firstChild && n.firstChild.className, 'x');
+});
+var out = document.getElementById('out');
+out.textContent = 'B1 ' + (res.length - fails) + '/' + res.length + '\n' + res.join('\n');
+for (var i = 0; i < res.length; i++) if (res[i].indexOf('FAIL') === 0) console.error(res[i]);
+console.error('B1 ' + (res.length - fails) + '/' + res.length);
+});
+</script></body></html>

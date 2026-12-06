@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><title>line clamp</title>
+<style>
+body { font: 16px Arial; width: 300px; }
+.c { line-height: 20px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; border: 1px solid #888; margin: 4px 0; }
+#a { -webkit-line-clamp: 2; }
+#b { line-clamp: 3; }
+#c { -webkit-line-clamp: 5; }
+#d { -webkit-line-clamp: none; }
+</style></head><body>
+<div class="c" id="a">One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty.</div>
+<div class="c" id="b">Alpha beta <b>gamma delta</b> epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega and more words here.</div>
+<div class="c" id="c">Short text, fewer lines than the clamp.</div>
+<div class="c" id="d">No clamp: one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen.</div>
+<pre id="out"></pre>
+<script>
+setTimeout(function () {
+  var r = [], ok = 0, t = 0;
+  function chk(name, got, want) {
+    t++; if (got === want) ok++;
+    r.push((got === want ? 'PASS ' : 'FAIL ') + name + ' = ' + got + ' (want ' + want + ')');
+  }
+  function h(id) { return document.getElementById(id).clientHeight; }
+  chk('a height', h('a'), 40);
+  chk('b height 60-61', h('b') >= 60 && h('b') <= 61, true);
+  chk('c height', h('c'), 20);
+  chk('d taller than 2 lines', h('d') > 40, true);
+  chk('a computed', getComputedStyle(document.getElementById('a')).getPropertyValue('line-clamp'), '2');
+  r.push(ok + '/' + t);
+  document.getElementById('out').textContent = r.join('\n');
+}, 300);
+</script></body></html>

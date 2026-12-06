@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>csp</title>
+<!-- CSP test (prefix "C "): serve with port/tools/wsecho.py, which sends
+     the policies in csp_test.html.headers; localhost is "another origin"
+     for a page loaded from 127.0.0.1 -->
+<script nonce="abc123">var V = []; document.addEventListener('securitypolicyviolation', function (e) {
+	V.push(e.disposition + ':' + e.effectiveDirective + ':' + e.blockedURI.replace(location.origin, '').replace('http://127.0.0.1:8766', '').replace('http://localhost:8766', 'LH'));
+	window.lastV = e; });</script>
+<script>window.bad1 = 1;</script>
+<script>window.hashOk=1;</script>
+<script src="csp_ext.js"></script>
+<script src="http://localhost:8766/csp_ext.js?2"></script>
+<style>#st { color: rgb(0, 128, 0); }</style>
+</head><body>
+<div id="c" onclick="window.bad2 = 1">click target</div>
+<p id="st">styled</p>
+<img id="im" src="fit_test.png" width="20" height="20">
+<img id="im2" src="http://localhost:8766/fit_test.png?2" width="20" height="20">
+<iframe src="http://127.0.0.1:8766/parsing_test.html" width="50" height="20"></iframe>
+<script nonce="abc123" src="csp_test.js"></script>
+</body></html>

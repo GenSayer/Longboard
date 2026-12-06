@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Small CSS properties test</title>
+<style>
+body { font-family: sans-serif; font-size: 13px; margin: 8px; }
+h2 { font-size: 13px; margin: 10px 0 2px 0; }
+.b { width: 240px; height: 80px; border: 1px solid black; background-repeat: no-repeat; background-image: url(fit_test.png); display: inline-block; margin-right: 6px; }
+#b1 { background-size: cover; }
+#b2 { background-size: contain; }
+#b3 { background-size: 100% 100%; }
+#b4 { background-size: 40px auto; background-repeat: repeat; }
+#b5 { background: #cfc url(fit_test.png) center / 60px 30px no-repeat; }
+#b6 { background: url(fit_test.png) no-repeat, url(missing.png); background-size: auto; }
+.o { width: 120px; height: 120px; border: 1px solid black; background: #eee; margin-right: 6px; }
+#o1 { object-fit: fill; } #o2 { object-fit: contain; } #o3 { object-fit: cover; }
+#o4 { object-fit: none; } #o6 { object-fit: none; object-position: left top; } #o7 { object-fit: contain; object-position: 100% 100%; } #o5 { object-fit: scale-down; width: 200px; height: 30px; }
+.n { width: 220px; border: 1px solid black; background: #eee; margin-bottom: 3px; }
+#w1 { overflow-wrap: break-word; } #w2 { word-wrap: break-word; }
+#w3 { word-break: break-all; }
+#e1 { width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid black; }
+#e2 { width: 200px; white-space: nowrap; overflow: hidden; border: 1px solid black; }
+#r1 { width: 240px; aspect-ratio: 2 / 1; background: #fc9; }
+#r2 { width: 240px; aspect-ratio: 3; background: #cf9; }
+#c1 { position: relative; height: 40px; width: 300px; background: #9cf; }
+#c2 { position: absolute; left: 0; top: 0; width: 300px; height: 40px; background: #fc9; pointer-events: none; }
+</style>
+</head>
+<body>
+<h2>background-size: cover, contain, 100% 100%, 40px repeat, shorthand, first layer</h2>
+<div class="b" id="b1"></div><div class="b" id="b2"></div><div class="b" id="b3"></div><br><br>
+<div class="b" id="b4"></div><div class="b" id="b5"></div><div class="b" id="b6"></div>
+<h2>object-fit: fill, contain, cover, none, scale-down; then none at top left, contain at bottom</h2>
+<img class="o" id="o1" src="fit_test.png"><img class="o" id="o2" src="fit_test.png"><img class="o" id="o3" src="fit_test.png"><img class="o" id="o4" src="fit_test.png"><img class="o" id="o5" src="fit_test.png"><img class="o" id="o6" src="fit_test.png"><img class="o" id="o7" src="fit_test.png">
+<h2>normal (overflows), overflow-wrap, word-wrap, word-break</h2>
+<div class="n">x averyveryveryveryveryveryveryveryveryveryveryverylongword y</div>
+<div class="n" id="w1">x averyveryveryveryveryveryveryveryveryveryveryverylongword y</div>
+<div class="n" id="w2">x averyveryveryveryveryveryveryveryveryveryveryverylongword y</div>
+<div class="n" id="w3">x averyveryveryveryveryveryveryveryveryveryveryverylongword y</div>
+<h2>text-overflow: ellipsis, then clip</h2>
+<div id="e1">This line is far too long to fit in the box</div>
+<div id="e2">This line is far too long to fit in the box</div>
+<h2>aspect-ratio: 2 / 1 (120 tall), 3 (80 tall)</h2>
+<div id="r1"></div><div id="r2"></div>
+<h2>pointer-events: the link under the orange box can be clicked</h2>
+<div id="c1"><a href="#x">link under</a><div id="c2"></div></div>
+</body>
+</html>

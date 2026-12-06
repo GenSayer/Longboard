@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Form pseudo-classes</title>
+<style>
+/* every field starts red; the right pseudo-class turns it green */
+input, textarea, select, div { border: 4px solid red; margin: 4px; }
+.req:required, .opt:optional { border-color: green; }
+.rw:read-write, .ro:read-only { border-color: green; }
+.ph:placeholder-shown { border-color: green; }
+.nph:not(:placeholder-shown) { border-color: green; }
+.notreq:not(:required) { border-color: green; }
+</style>
+</head>
+<body>
+<h1>Form pseudo-classes</h1>
+<p>Every box should have a green border, none red.</p>
+<input class="req" required>
+<input class="opt">
+<select class="req" required><option>a</option></select>
+<textarea class="opt"></textarea>
+<input class="notreq">
+<input class="rw">
+<textarea class="rw"></textarea>
+<input class="ro" readonly>
+<input class="ro" disabled>
+<input class="ro" type="checkbox">
+<div class="ro">plain div</div>
+<div class="rw" contenteditable>editable div</div>
+<div class="ro" contenteditable="false">not editable</div>
+<input class="ph" placeholder="type here">
+<input class="nph" placeholder="type here" value="typed">
+<input class="nph">
+</body>
+</html>

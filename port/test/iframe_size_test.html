@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><title>iframe sizes</title></head>
+<body>
+<p>Default-size iframes: markup (left), added by script (right). Neither
+needs scrollbars.</p>
+<iframe src="iframe_child.html?n=markup"></iframe>
+<script>
+var f = document.createElement('iframe');
+f.src = 'iframe_child.html?n=script';
+document.body.appendChild(f);
+</script>
+</body></html>
