@@ -47,6 +47,7 @@ Each release zip is for one kind of processor:
 | `AMD64`  | Windows XP Professional x64 Edition or Windows Server 2003 x64, or later |
 | `IA64`   | Windows XP 64-Bit Edition (Itanium) or later |
 | `AXP64`  | 64-bit Windows 2000 for Alpha (pre-release builds) |
+| `ARM`  | Windows RT* on ARM or later |
 | `ARM64`  | Windows 10 on ARM or later |
 
 - **Decoder DLLs:** the `lb*.dll` files beside the exe add AVIF, JPEG XL,
@@ -57,6 +58,8 @@ Each release zip is for one kind of processor:
   more memory than plain ones.
 - **Network:** TCP/IP (Winsock) is needed. HTTPS is built in, so no proxy or
   system TLS support is needed.
+
+*Currently untested
 
 ## First run
 
